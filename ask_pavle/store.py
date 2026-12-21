@@ -1,0 +1,199 @@
+"""Postgres access for the agent: migrations, the versioned index, logs, rate counters, eval runs.
+
+Every function takes an open connection in autocommit mode; the ones that write more than one
+statement wrap them in a transaction themselves.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import psycopg
+from pgvector import Vector
+from pgvector.psycopg import register_vector
+from psycopg.types.json import Jsonb
+
+from .chunking import Chunk
+
+DIMS = 1536
+"""Embedding size (text-embedding-3-small). The `vector(1536)` columns in the migrations match it."""
+
+MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "migrations"
+QA_LOG_DAYS = 14
+RATE_COUNTER_DAYS = 2
+
+
+class IncompleteVersion(Exception):
+    """An index version without all of its chunks cannot become active."""
+
+
+@dataclass(frozen=True)
+class QaEntry:
+    question: str
+    answer: Any
+    citations: Any
+    latency_ms: int
+    tokens_in: int
+    tokens_out: int
+
+
+@dataclass(frozen=True)
+class EvalRun:
+    git_sha: str
+    deployment_url: str
+    model: str
+    passed: bool
+    summary: dict[str, Any]
+    cases: list[Any] = field(default_factory=list)
+    id: int | None = None
+    created_at: datetime | None = None
+
+
+def migrate(conn: psycopg.Connection, migrations_dir: Path = MIGRATIONS_DIR) -> list[str]:
+    """Applies the migrations not applied yet, in name order, each in its own transaction."""
+    conn.execute(
+        "create table if not exists schema_migrations"
+        " (name text primary key, applied_at timestamptz default now())"
+    )
+    done = {row[0] for row in conn.execute("select name from schema_migrations").fetchall()}
+    applied = []
+    for path in sorted(migrations_dir.glob("*.sql")):
+        if path.name in done:
+            continue
+        with conn.transaction():
+            conn.execute(path.read_text(encoding="utf-8").encode())
+            conn.execute("insert into schema_migrations (name) values (%s)", (path.name,))
+        applied.append(path.name)
+    return applied
+
+
+def connect_ready(conn: psycopg.Connection) -> psycopg.Connection:
+    """Registers the vector type on `conn` (after the extension exists)."""
+    register_vector(conn)
+    return conn
+
+
+# --------------------------------------------------------------------------------------- index
+
+
+def active_version(conn: psycopg.Connection) -> int | None:
+    row = conn.execute("select id from index_versions where active").fetchone()
+    return None if row is None else int(row[0])
+
+
+def create_version(conn: psycopg.Connection, *, content_sha: str, embed_model: str, chunk_count: int) -> int:
+    row = conn.execute(
+        "insert into index_versions (content_sha, embed_model, dims, chunk_count)"
+        " values (%s, %s, %s, %s) returning id",
+        (content_sha, embed_model, DIMS, chunk_count),
+    ).fetchone()
+    assert row is not None
+    return int(row[0])
+
+
+def insert_chunks(
+    conn: psycopg.Connection, version_id: int, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]
+) -> None:
+    if len(chunks) != len(embeddings):
+        raise ValueError(f"{len(chunks)} chunks but {len(embeddings)} embeddings")
+    with conn.transaction(), conn.cursor() as cur:
+        cur.executemany(
+            "insert into chunks (version_id, id, source, title, text, url, embedding)"
+            " values (%s, %s, %s, %s, %s, %s, %s)",
+            [
+                (version_id, c.id, c.source, c.title, c.text, c.url, Vector(list(e)))
+                for c, e in zip(chunks, embeddings, strict=True)
+            ],
+        )
+
+
+def activate(conn: psycopg.Connection, version_id: int) -> None:
+    """Makes `version_id` the one active version, if it holds every chunk it was created for."""
+    with conn.transaction():
+        row = conn.execute(
+            "select v.chunk_count, (select count(*) from chunks c where c.version_id = v.id)"
+            " from index_versions v where v.id = %s for update",
+            (version_id,),
+        ).fetchone()
+        if row is None:
+            raise IncompleteVersion(f"version {version_id} does not exist")
+        expected, present = int(row[0]), int(row[1])
+        if expected == 0 or present != expected:
+            raise IncompleteVersion(f"version {version_id} has {present} of {expected} chunks")
+        conn.execute("update index_versions set active = false where active")
+        conn.execute("update index_versions set active = true where id = %s", (version_id,))
+
+
+# ------------------------------------------------------------------------------- logs and limits
+
+
+def log_qa(conn: psycopg.Connection, entry: QaEntry) -> None:
+    conn.execute(
+        "insert into qa_log (question, answer, citations, latency_ms, tokens_in, tokens_out)"
+        " values (%s, %s, %s, %s, %s, %s)",
+        (
+            entry.question,
+            Jsonb(entry.answer),
+            Jsonb(entry.citations),
+            entry.latency_ms,
+            entry.tokens_in,
+            entry.tokens_out,
+        ),
+    )
+
+
+def bump_rate(conn: psycopg.Connection, key: str, day: date) -> int:
+    """Counts one more question for `key` on `day`; returns the new count."""
+    row = conn.execute(
+        "insert into rate_counters (key, day, count) values (%s, %s, 1)"
+        " on conflict (key, day) do update set count = rate_counters.count + 1 returning count",
+        (key, day),
+    ).fetchone()
+    assert row is not None
+    return int(row[0])
+
+
+def purge(conn: psycopg.Connection, now: datetime) -> tuple[int, int]:
+    """Deletes questions older than 14 days and rate counters older than 2 days: (questions, counters)."""
+    with conn.transaction():
+        qa = conn.execute("delete from qa_log where created_at < %s", (now - timedelta(days=QA_LOG_DAYS),))
+        rc = conn.execute(
+            "delete from rate_counters where day < %s", (now.date() - timedelta(days=RATE_COUNTER_DAYS),)
+        )
+    return qa.rowcount, rc.rowcount
+
+
+# ------------------------------------------------------------------------------------------ evals
+
+
+def save_eval_run(conn: psycopg.Connection, run: EvalRun) -> int:
+    row = conn.execute(
+        "insert into eval_runs (git_sha, deployment_url, model, passed, summary, cases)"
+        " values (%s, %s, %s, %s, %s, %s) returning id",
+        (run.git_sha, run.deployment_url, run.model, run.passed, Jsonb(run.summary), Jsonb(run.cases)),
+    ).fetchone()
+    assert row is not None
+    return int(row[0])
+
+
+def list_eval_runs(conn: psycopg.Connection, limit: int = 20) -> list[EvalRun]:
+    rows = conn.execute(
+        "select id, created_at, git_sha, deployment_url, model, passed, summary, cases"
+        " from eval_runs order by created_at desc, id desc limit %s",
+        (limit,),
+    ).fetchall()
+    return [
+        EvalRun(
+            id=r[0],
+            created_at=r[1],
+            git_sha=r[2],
+            deployment_url=r[3],
+            model=r[4],
+            passed=r[5],
+            summary=r[6],
+            cases=r[7],
+        )
+        for r in rows
+    ]
