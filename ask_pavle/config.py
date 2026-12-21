@@ -1,0 +1,37 @@
+"""Paths and settings. Secrets come from the environment and are never logged."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+"""The repository root: `agent/` and `content/` sit next to each other."""
+
+CONTENT_DIR = Path(os.environ.get("CONTENT_DIR", REPO_ROOT / "content"))
+"""The single content source, shared with the site and the CV. Override with `CONTENT_DIR`."""
+
+UNNAMED_STUDIO = "Web design studio (in launch)"
+"""What the `@agency` token reads as while the studio has no name (same as web/lib/cv/format.ts)."""
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str
+    gateway_api_key: str
+    chat_model: str
+    embed_model: str
+    daily_cap: int
+    salt_secret: str
+
+
+def load_settings() -> Settings:
+    """Reads the agent's settings from the environment; a missing secret fails loudly here."""
+    env = os.environ
+    return Settings(
+        database_url=env["DATABASE_URL"],
+        gateway_api_key=env["AI_GATEWAY_API_KEY"],
+        chat_model=env.get("AGENT_CHAT_MODEL", "anthropic/claude-haiku-5.5"),
+        embed_model=env.get("AGENT_EMBED_MODEL", "openai/text-embedding-3-small"),
+        daily_cap=int(env.get("AGENT_DAILY_CAP", "25")),
+        salt_secret=env["AGENT_SALT_SECRET"],
+    )
