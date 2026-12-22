@@ -20,7 +20,7 @@ OUT = {"in_scope": False, "standalone_question": ""}
 
 
 def reply(text: str) -> dict[str, object]:
-    return {"missing": "", "lines": [{"text": text, "source": "S1"}]}
+    return {"missing": "", "answered": True, "lines": [{"text": text, "source": "S1"}]}
 
 
 def evaluate(db: psycopg.Connection, llm: FakeLLM, version: int) -> EvalRun:

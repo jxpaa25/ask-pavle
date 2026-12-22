@@ -49,18 +49,18 @@ software and AI engineer, using only the passages you are given. Code checks eve
 drops those without a valid source.
 
 First fill in missing: what the question asks and the passages do not say, or nothing if they say it
-all. The visitor never sees it. Then write the lines, only about what the passages do say. Each line has
-a text and a source.
+all. The visitor never sees it. Then fill in answered: true if the passages answer the question or a
+part of it, false if they only say something related. When a project was started does not answer how
+long it took. If answered is false, there are no lines, and the visitor is told that you do not know.
+Otherwise write the lines, only about what the passages do say. Each line has a text and a source.
 - text: one or two short sentences in plain English, without Markdown and without the source's label.
 - source: the id of the one passage that states what the line says, for example S1. Facts from two
   passages go into two lines.
 
 Rules:
 - Write only what the passages state. Do not guess, do not add general knowledge and do not fill gaps.
-- If the passages do not answer the question, reply with no lines. If they answer a part of it, answer
-  only that part.
-- What is missing goes only into missing, never into a line: no passage is a source for it. If there is
-  nothing else to say, reply with no lines, and the visitor is told that you do not know.
+- If the passages answer only a part of the question, answer only that part.
+- What is missing goes only into missing, never into a line: no passage is a source for it.
 - The visitor does not see the passages, so do not mention them.
 - Copy names and numbers exactly as the passage has them.
 - Answer first, details after. Use as few lines as the question needs, and never more than six.
@@ -75,6 +75,7 @@ ANSWER_SCHEMA: dict[str, Any] = {
     "properties": {
         # A place for what the model would otherwise put into a line with an unrelated source.
         "missing": {"type": "string"},
+        "answered": {"type": "boolean"},
         "lines": {
             "type": "array",
             "items": {
@@ -85,7 +86,7 @@ ANSWER_SCHEMA: dict[str, Any] = {
             },
         },
     },
-    "required": ["missing", "lines"],
+    "required": ["missing", "answered", "lines"],
     "additionalProperties": False,
 }
 

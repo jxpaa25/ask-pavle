@@ -102,8 +102,10 @@ def answer(llm: LLM, question: str, passages: Sequence[Passage]) -> tuple[list[L
 
 
 def _lines(reply: dict[str, Any] | None) -> list[Line]:
-    items = (reply or {}).get("lines")
-    if not isinstance(items, list):
+    reply = reply or {}
+    items = reply.get("lines")
+    # A model that has no answer still likes to offer something related, and its source is valid.
+    if reply.get("answered") is False or not isinstance(items, list):
         return []
     return [
         Line(text=item["text"], source=item["source"])

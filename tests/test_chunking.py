@@ -44,6 +44,14 @@ def test_every_project_has_an_overview_with_its_repo_status() -> None:
 
 
 @needs_content
+def test_education_says_whether_he_still_studies_there() -> None:
+    # "What does he study?" shares no word with a bare "B.Sc. Software Engineering, Some University".
+    texts = {c.source: c.text for c in load_chunks(CONTENT_DIR, {})}
+    assert texts["cv:education/singidunum"].startswith("Studies: B.Sc. Software and Information Engineering")
+    assert texts["cv:education/rade-koncar"].startswith("Studied: Information Technology")
+
+
+@needs_content
 def test_cv_chunks_cover_profile_experience_education_skills_and_now() -> None:
     sources = {c.source for c in load_chunks(CONTENT_DIR, {})}
     content = load_content(CONTENT_DIR)

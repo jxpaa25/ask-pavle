@@ -97,7 +97,10 @@ def _cv_chunks(content: Content) -> Iterable[Chunk]:
             f"cv:experience/{e['id']}", f"Experience: {e['role']}, {org}", "\n".join(lines), "/cv"
         )
     for e in content.education:
-        lines = [f"{e['degree']}, {e['school']} ({e['start']} to {e['end']})."]
+        # The verb is what a question such as "What does he study?" has in common with this passage.
+        ongoing = str(e["end"]).startswith(("Expected", "Present"))
+        verb = "Studies" if ongoing else "Studied"
+        lines = [f"{verb}: {e['degree']}, {e['school']} ({e['start']} to {e['end']})."]
         if e.get("note"):
             lines.append(str(e["note"]))
         yield make_chunk(f"cv:education/{e['id']}", f"Education: {e['degree']}", "\n".join(lines), "/cv")

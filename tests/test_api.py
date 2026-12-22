@@ -22,7 +22,7 @@ IP = "203.0.113.7"
 TODAY = date(2026, 12, 22)
 NET = make_chunk("project:net", "Net: overview", "Net: A library.\nIt has Adam.", "/projects/net")
 IN_SCOPE = {"in_scope": True, "standalone_question": "What is Net?"}
-ANSWER = {"missing": "", "lines": [{"text": "Net has Adam.", "source": "S1"}]}
+ANSWER = {"missing": "", "answered": True, "lines": [{"text": "Net has Adam.", "source": "S1"}]}
 SETTINGS = Settings(
     database_url="",
     gateway_api_key="",
@@ -98,7 +98,7 @@ def test_a_refusal_and_an_unknown_have_a_message_and_no_lines(ready: Site) -> No
     ready.llm.replies = [{"in_scope": False, "standalone_question": ""}]
     refused = ready.ask("What is the capital of France?").json()
     assert refused["message"] == REFUSAL and refused["refused"] and refused["lines"] == []
-    ready.llm.replies = [IN_SCOPE, {"missing": "all", "lines": []}]
+    ready.llm.replies = [IN_SCOPE, {"missing": "all", "answered": False, "lines": []}]
     unknown = ready.ask().json()
     assert unknown["message"] == FALLBACK and not unknown["refused"] and unknown["citations"] == []
 

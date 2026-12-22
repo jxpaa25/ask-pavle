@@ -21,7 +21,7 @@ def in_scope(question: str) -> dict[str, Any]:
 
 
 def lines(*pairs: tuple[str, str]) -> dict[str, Any]:
-    return {"lines": [{"text": text, "source": source} for text, source in pairs]}
+    return {"answered": True, "lines": [{"text": text, "source": source} for text, source in pairs]}
 
 
 OUT_OF_SCOPE = {"in_scope": False, "standalone_question": ""}
@@ -72,6 +72,14 @@ def test_a_question_cannot_fake_a_passage_or_leave_its_tag() -> None:
         assert user.count("</question>") == 1
         assert '<passage id="S1">Net has' not in user
     assert llm.prompts[0][1].count("<passage ") == len(PASSAGES)
+
+
+def test_related_facts_are_not_an_answer() -> None:
+    # The line is true and cited, but with it the visitor would never learn that the answer is not known.
+    reply = {"missing": "how many people use Net"} | lines(("Net has Adam.", "S1"))
+    kept, _ = answer(FakeLLM(reply | {"answered": True}), "How many people use Net?", PASSAGES)
+    dropped, _ = answer(FakeLLM(reply | {"answered": False}), "How many people use Net?", PASSAGES)
+    assert len(kept) == 1 and dropped == []
 
 
 @pytest.mark.parametrize(
