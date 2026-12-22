@@ -91,22 +91,22 @@ ANSWER_SCHEMA: dict[str, Any] = {
 }
 
 
-def _data(text: str) -> str:
+def as_data(text: str) -> str:
     """`text` without the characters that could close its tag or open a new one, such as a fake passage."""
     return text.replace("<", "&lt;").replace(">", "&gt;")
 
 
 def scope_prompt(question: str, history: Sequence[tuple[str, str]], projects: Sequence[str]) -> str:
-    turns = "\n".join(f"Visitor: {_data(q)}\nAssistant: {_data(a)}" for q, a in history)
+    turns = "\n".join(f"Visitor: {as_data(q)}\nAssistant: {as_data(a)}" for q, a in history)
     conversation = f"<conversation>\n{turns}\n</conversation>\n\n" if turns else ""
-    listed = _data("\n".join(projects))
+    listed = as_data("\n".join(projects))
     names = f"<projects>\n{listed}\n</projects>\n\n" if projects else ""
-    return f"{names}{conversation}<question>{_data(question)}</question>"
+    return f"{names}{conversation}<question>{as_data(question)}</question>"
 
 
 def answer_prompt(question: str, passages: Sequence[Passage]) -> str:
     blocks = [
-        f'<passage id="{p.label}" title="{_data(p.chunk.title)}">\n{_data(p.chunk.text)}\n</passage>'
+        f'<passage id="{p.label}" title="{as_data(p.chunk.title)}">\n{as_data(p.chunk.text)}\n</passage>'
         for p in passages
     ]
-    return "\n\n".join([*blocks, f"<question>{_data(question)}</question>"])
+    return "\n\n".join([*blocks, f"<question>{as_data(question)}</question>"])

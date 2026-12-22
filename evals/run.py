@@ -12,7 +12,7 @@ import argparse
 import os
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import AbstractContextManager
 from pathlib import Path
@@ -24,9 +24,10 @@ from ask_pavle import store
 from ask_pavle.config import CONTENT_DIR, chat_model, embed_model
 from ask_pavle.indexer import activate_version, build_index
 from ask_pavle.llm import LLM, GatewayLLM
-from ask_pavle.pipeline import ask
+from ask_pavle.pipeline import CitedLine, ask
 
 from .checks import Case, CaseResult, by_kind, check, load_cases, p95, suite_problems
+from .judge import JUDGE_MODEL, load_labels, review, with_title
 
 WORKERS = 4
 Connect = Callable[[], AbstractContextManager[psycopg.Connection]]
@@ -49,9 +50,18 @@ def _run_case(connect: Connect, llm: LLM, case: Case, version_id: int, corpus: s
     return CaseResult(case=case, problems=problems, latency_ms=latency_ms, answer=answer)
 
 
-def _record(r: CaseResult) -> dict[str, Any]:
-    """One case as it is saved and shown on the site."""
-    lines = r.answer.lines if r.answer else []
+def _cited(line: CitedLine) -> tuple[str, str]:
+    """What the judge is asked about."""
+    return line.text, with_title(line.title, line.passage)
+
+
+def _record(r: CaseResult, verdicts: Mapping[tuple[str, str], bool]) -> dict[str, Any]:
+    """One case as it is saved and shown on the site, with the judge's verdicts if there are any."""
+    lines = [
+        {"text": line.text, "n": line.n, "title": line.title, "url": line.url}
+        | ({"supported": verdicts[_cited(line)]} if verdicts else {})
+        for line in (r.answer.lines if r.answer else [])
+    ]
     return {
         "id": r.case.id,
         "kind": r.case.kind,
@@ -59,7 +69,7 @@ def _record(r: CaseResult) -> dict[str, Any]:
         "question": r.case.question,
         "passed": not r.problems,
         "problems": r.problems,
-        "lines": [{"text": line.text, "n": line.n, "title": line.title, "url": line.url} for line in lines],
+        "lines": lines,
         "message": r.answer.message if r.answer else None,
         "latency_ms": r.latency_ms,
     }
@@ -72,6 +82,7 @@ def evaluate(
     version_id: int,
     *,
     model: str,
+    judge_llm: LLM | None = None,
     git_sha: str = "",
     inputs: str = "",
     workers: int = WORKERS,
@@ -80,7 +91,10 @@ def evaluate(
         corpus = _corpus(conn, version_id)
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(lambda case: _run_case(connect, llm, case, version_id, corpus), cases))
-    problems = suite_problems(results)
+    lines = [_cited(line) for r in results if r.answer for line in r.answer.lines]
+    reviewed = review(judge_llm, load_labels(), lines) if judge_llm else "not asked"
+    verdicts = [] if isinstance(reviewed, str) else reviewed.verdicts
+    problems = suite_problems(results, verdicts)
     latencies = [r.latency_ms for r in results]
     usages = [r.answer.usage for r in results if r.answer]
     summary = {
@@ -92,13 +106,23 @@ def evaluate(
         "tokens_in": sum(u.tokens_in for u in usages),
         "tokens_out": sum(u.tokens_out for u in usages),
     }
+    if isinstance(reviewed, str):
+        summary |= {"judge": "off", "judge_off": reviewed}
+    else:
+        summary["judge"] = {
+            "model": JUDGE_MODEL,
+            "agreement": round(reviewed.agreement, 2),
+            "labels": reviewed.labels,
+            "supported": [sum(verdicts), len(verdicts)],
+        }
+    by_line = dict(zip(lines, verdicts, strict=False))  # empty if the judge does not count
     return store.EvalRun(
         git_sha=git_sha,
         deployment_url="",
         model=model,
         passed=not problems,
         summary=summary,
-        cases=[_record(r) for r in results],
+        cases=[_record(r, by_line) for r in results],
     )
 
 
@@ -135,6 +159,20 @@ def report(run: store.EvalRun) -> str:
     lines.append(
         f"p50 {s['p50_ms']} ms, p95 {s['p95_ms']} ms, tokens {s['tokens_in']} in and {s['tokens_out']} out"
     )
+    lines += [
+        f"no support: {line['text']} [{line['title']}]"
+        for case in run.cases
+        for line in case["lines"]
+        if line.get("supported") is False
+    ]
+    if s["judge"] == "off":
+        lines.append(f"judge off: {s['judge_off']}")
+    else:
+        judge = s["judge"]
+        lines.append(
+            f"judge {judge['model']} agrees with {judge['agreement']:.0%} of {judge['labels']} labels, "
+            f"supported lines {judge['supported'][0]}/{judge['supported'][1]}"
+        )
     lines.append("PASSED" if run.passed else f"NOT PASSED: {'; '.join(s['problems'])}")
     return "\n".join(lines)
 
@@ -151,7 +189,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--release tests the agent's own model, so it cannot go with --model")
 
     url = os.environ["DATABASE_URL"]
-    llm = GatewayLLM(os.environ["AI_GATEWAY_API_KEY"], chat_model=args.model, embed_model=embed_model())
+    key = os.environ["AI_GATEWAY_API_KEY"]
+    llm = GatewayLLM(key, chat_model=args.model, embed_model=embed_model())
+    # Always the same judge, whichever model is tested.
+    judge_llm = GatewayLLM(key, chat_model=JUDGE_MODEL, embed_model=embed_model())
     with psycopg.connect(url, autocommit=True) as conn:
         store.migrate(conn)
         store.connect_ready(conn)
@@ -165,6 +206,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             load_cases(),
             version_id,
             model=args.model,
+            judge_llm=judge_llm,
             git_sha=args.git_sha,
             inputs=args.inputs,
         )

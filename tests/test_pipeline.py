@@ -114,9 +114,11 @@ def test_citations_are_numbered_in_order_of_appearance(db: psycopg.Connection, v
     result = ask(db, FakeLLM(in_scope("Which optimizers?"), reply), "Which optimizers?", [])
     assert result == AskResult(
         lines=[
-            CitedLine(text="He is in Belgrade.", n=1, title="Profile", url="/cv"),
-            CitedLine(text="Net has Adam.", n=2, title="Net: What I built", url="/projects/net"),
-            CitedLine(text="He is in Serbia's capital.", n=1, title="Profile", url="/cv"),
+            CitedLine(text="He is in Belgrade.", n=1, title="Profile", url="/cv", passage=CV.text),
+            CitedLine(
+                text="Net has Adam.", n=2, title="Net: What I built", url="/projects/net", passage=NET.text
+            ),
+            CitedLine(text="He is in Serbia's capital.", n=1, title="Profile", url="/cv", passage=CV.text),
         ],
         refused=False,
         fallback=False,

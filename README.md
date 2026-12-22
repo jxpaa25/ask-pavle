@@ -39,8 +39,11 @@ In build. Done so far:
   every line, "I don't know" where the materials say nothing, and refusals of off-topic questions, other
   languages and prompt injection. CI runs it on every change to the agent or the content. On main, a new
   index goes live only if it passes.
+- `evals/judge.py` is a second model that reads each line next to the passage it cites, because code
+  cannot tell whether one supports the other. In every run it first has to agree with at least 90% of the
+  labels in `evals/labels.yaml`; if it does not, the run says that the judge was off.
 
-Next come the chat window and the eval results on the site itself.
+The site has a chat window for the agent and a page with the results of every eval run.
 
 ## Stack
 
@@ -65,6 +68,7 @@ they need the site's content:
 
 ```sh
 CONTENT_DIR=... DATABASE_URL=... AI_GATEWAY_API_KEY=... uv run python -m evals.run
+AI_GATEWAY_API_KEY=... uv run python -m evals.judge   # only how well the judge agrees with the labels
 ```
 
 The tests that read the site's `content/` folder, and the one that checks that the banned-word list

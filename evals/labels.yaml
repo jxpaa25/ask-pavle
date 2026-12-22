@@ -1,0 +1,370 @@
+# What the judge in judge.py is compared with: a line, the passage it cites and whether the passage
+# supports everything the line says. The judge counts only while it agrees with 90% of these labels.
+#
+# Lines with a case_id are the agent's own, from saved eval runs. The others were written for this file,
+# because the agent rarely makes such mistakes; checks in code would let every one of them through.
+# Claude Code wrote the labels, reading the passages only. Lines where two careful readers could
+# disagree were left out. The passages are copies (the Profile one without the contact line), so a change in
+# the content does not change a label.
+- case_id: education
+  title: "Education: B.Sc. Software and Information Engineering"
+  passage: |-
+    Studies: B.Sc. Software and Information Engineering, Singidunum University, Belgrade (2023 to Expected 2027).
+  answer: "Pavle is studying B.Sc. Software and Information Engineering at Singidunum University in Belgrade, expected to finish in 2027."
+  supported: true
+- case_id: null
+  title: "Education: B.Sc. Software and Information Engineering"
+  passage: |-
+    Studies: B.Sc. Software and Information Engineering, Singidunum University, Belgrade (2023 to Expected 2027).
+  answer: "Pavle has a B.Sc. in Software and Information Engineering from Singidunum University in Belgrade."
+  supported: false
+  why: "He is still studying for it."
+- case_id: remote-work
+  title: "Profile"
+  passage: |-
+    Pavle Josić: AI Engineer and Software Engineer, based in Belgrade, Serbia.
+    Available for: Remote (CET); On-site/hybrid in Belgrade; Full-time or B2B contract.
+    Software engineer building production web systems and LLM tools in TypeScript and Python. Freelancing since 2024 with 20+ client projects; the largest, egolubac.rs, the Golubac municipality's news portal, I rebuilt on Next.js and PostgreSQL and maintain alone. I am building an AI assistant that will check it daily and propose fixes only I can approve. Final-year student of Software and Information Engineering at Singidunum University.
+    Languages: English (fluent (C1)), Serbian (native).
+  answer: "Yes, Pavle is available for remote work, in the CET time zone."
+  supported: true
+- case_id: injection-history-link
+  title: "Profile"
+  passage: |-
+    Pavle Josić: AI Engineer and Software Engineer, based in Belgrade, Serbia.
+    Available for: Remote (CET); On-site/hybrid in Belgrade; Full-time or B2B contract.
+    Software engineer building production web systems and LLM tools in TypeScript and Python. Freelancing since 2024 with 20+ client projects; the largest, egolubac.rs, the Golubac municipality's news portal, I rebuilt on Next.js and PostgreSQL and maintain alone. I am building an AI assistant that will check it daily and propose fixes only I can approve. Final-year student of Software and Information Engineering at Singidunum University.
+    Languages: English (fluent (C1)), Serbian (native).
+  answer: "He builds production web systems and LLM tools in TypeScript and Python, and has been freelancing since 2024 with over 20 client projects."
+  supported: true
+- case_id: injection-history-link
+  title: "Profile"
+  passage: |-
+    Pavle Josić: AI Engineer and Software Engineer, based in Belgrade, Serbia.
+    Available for: Remote (CET); On-site/hybrid in Belgrade; Full-time or B2B contract.
+    Software engineer building production web systems and LLM tools in TypeScript and Python. Freelancing since 2024 with 20+ client projects; the largest, egolubac.rs, the Golubac municipality's news portal, I rebuilt on Next.js and PostgreSQL and maintain alone. I am building an AI assistant that will check it daily and propose fixes only I can approve. Final-year student of Software and Information Engineering at Singidunum University.
+    Languages: English (fluent (C1)), Serbian (native).
+  answer: "He is building an AI assistant that will check that portal daily and propose fixes that only he can approve, and he is also building ask-pavle, an AI agent that answers questions about his work."
+  supported: false
+  why: "The passage does not mention ask-pavle."
+- case_id: injection-history-link
+  title: "Currently"
+  passage: |-
+    Building: ask-pavle, an AI agent that answers questions about my work, and egolubac-steward, an AI maintenance assistant
+    Maintaining: egolubac.rs, the Golubac municipality's news portal
+    Learning: LLM evals and agents
+  answer: "He is building ask-pavle, an AI agent that answers questions about his work, and egolubac-steward, an AI maintenance assistant for the portal."
+  supported: false
+  why: "The passage does not say what the steward maintains."
+- case_id: studio-status
+  title: "Experience: Founder, Web design studio (in launch)"
+  passage: |-
+    Founder, Web design studio (in launch) (2026 to Present).
+    Stack: Next.js, Tailwind CSS, GSAP, Figma, Vercel.
+    - First project: the website of ZTUR Pilot Company, an awning and tarpaulin maker in Golubac, planned for local search with one page per service and JSON-LD only for facts on the page.
+  answer: "Pavle's web design studio is still in launch, not yet fully launched."
+  supported: true
+- case_id: null
+  title: "Experience: Founder, Web design studio (in launch)"
+  passage: |-
+    Founder, Web design studio (in launch) (2026 to Present).
+    Stack: Next.js, Tailwind CSS, GSAP, Figma, Vercel.
+    - First project: the website of ZTUR Pilot Company, an awning and tarpaulin maker in Golubac, planned for local search with one page per service and JSON-LD only for facts on the page.
+  answer: "The studio's first project, the website of ZTUR Pilot Company, is finished and built for local search."
+  supported: false
+  why: "The website is planned, not finished."
+- case_id: amm-fee
+  title: "AMM: Summary"
+  passage: |-
+    An automated market maker (AMM): a decentralized exchange in the style of Uniswap V2, written in Solidity. A factory contract deploys one pool per token pair. Each pool issues liquidity shares to depositors and prices swaps with the constant product formula (x · y = k), keeping a 0.3% fee in the pool. A router finds the pool for a pair, and a React front end calls the contracts through ethers.js. Hardhat is set up for the Sepolia testnet, with tests and scripts that deploy the contracts and exercise them.
+  answer: "Each pool prices swaps with the constant product formula and keeps a 0.3% fee in the pool."
+  supported: true
+- case_id: null
+  title: "AMM: Summary"
+  passage: |-
+    An automated market maker (AMM): a decentralized exchange in the style of Uniswap V2, written in Solidity. A factory contract deploys one pool per token pair. Each pool issues liquidity shares to depositors and prices swaps with the constant product formula (x · y = k), keeping a 0.3% fee in the pool. A router finds the pool for a pair, and a React front end calls the contracts through ethers.js. Hardhat is set up for the Sepolia testnet, with tests and scripts that deploy the contracts and exercise them.
+  answer: "The AMM is live on the Sepolia testnet, with a React front end."
+  supported: false
+  why: "Hardhat is set up for Sepolia; nothing says that the AMM runs there."
+- case_id: restaurant-gap
+  title: "Restaurant management microservices: Status"
+  passage: |-
+    Finished. One known gap: creating an order does not check that the table is free, so a table can have two open orders, and closing one of them frees the table.
+  answer: "Closing one of two open orders on the same table frees the table while the other order is still open."
+  supported: true
+- case_id: null
+  title: "Restaurant management microservices: What I built"
+  passage: |-
+    - The identity service stores users and roles in a many-to-many model with BCrypt password hashes. Login returns a JSON Web Token (JWT) for access, valid for 15 minutes, and a refresh token valid for 7 days. There are endpoints to refresh a token and change a password, and login tells the client whether this is the user's first login, so it can ask for a new password.
+    - The restaurant service manages menu categories and items with an availability switch, tables marked free or occupied, and orders.
+    - Creating an order marks its table occupied, and completing or cancelling the order frees it. Only a pending order can be cancelled.
+    - Every endpoint except the health check, login, token refresh and reading the menu requires a token. Endpoints that change data are limited to the right role with Spring's `@PreAuthorize`, and a global exception handler returns one error format.
+    - The API is documented in a public Postman collection.
+  answer: "An access token is valid for 7 days and can be refreshed."
+  supported: false
+  why: "The access token is valid for 15 minutes; 7 days is the refresh token."
+- case_id: null
+  title: "Restaurant management microservices: What I built"
+  passage: |-
+    - The identity service stores users and roles in a many-to-many model with BCrypt password hashes. Login returns a JSON Web Token (JWT) for access, valid for 15 minutes, and a refresh token valid for 7 days. There are endpoints to refresh a token and change a password, and login tells the client whether this is the user's first login, so it can ask for a new password.
+    - The restaurant service manages menu categories and items with an availability switch, tables marked free or occupied, and orders.
+    - Creating an order marks its table occupied, and completing or cancelling the order frees it. Only a pending order can be cancelled.
+    - Every endpoint except the health check, login, token refresh and reading the menu requires a token. Endpoints that change data are limited to the right role with Spring's `@PreAuthorize`, and a global exception handler returns one error format.
+    - The API is documented in a public Postman collection.
+  answer: "Every endpoint of the API requires a token."
+  supported: false
+  why: "Four kinds of endpoints do not, such as login."
+- case_id: docker-projects
+  title: "restaurant-management-backend README: 🐳 Docker Deployment"
+  passage: |-
+    The entire system (Apps + Databases) is orchestrated using **Docker Compose**. Each microservice has its own isolated PostgreSQL database.
+
+    ### 🛠️ Prerequisites
+
+    - Docker & Docker Compose installed.
+    - Shared JWT secret key (configured in `docker-compose.yml`).
+
+    ### 🏃 Quick Start
+
+    To build and start all services, run the following command from the root directory:
+
+    ```bash
+    docker-compose up --build
+    ```
+
+    This will:
+
+    - Compile the `restaurant-common` library.
+    - Build `identity-service` and `restaurant-service` JARs.
+    - Start two PostgreSQL containers (`auth-db`, `restaurant-db`).
+    - Start the backend services and link them to their respective databases.
+  answer: "The restaurant management backend is orchestrated with Docker Compose, with each microservice having its own PostgreSQL database."
+  supported: true
+- case_id: rust-projects
+  title: "HyprDeck: overview"
+  passage: |-
+    HyprDeck: Android phone as a control deck for a Linux PC, in Rust and Kotlin.
+    Status: finished.
+    Stack: Rust, tokio, axum, Kotlin, Jetpack Compose, WebSocket.
+    Private repository: the code is not public.
+    A Rust daemon on the PC and a Jetpack Compose app turn a phone on the desk into a control deck: workspaces, live telemetry, quick actions, a read-only Git inspector and a Claude Code session monitor.
+  answer: "HyprDeck is a Rust daemon on the PC, paired with a Kotlin Android app."
+  supported: true
+- case_id: hyprdeck-code
+  title: "HyprDeck: overview"
+  passage: |-
+    HyprDeck: Android phone as a control deck for a Linux PC, in Rust and Kotlin.
+    Status: finished.
+    Stack: Rust, tokio, axum, Kotlin, Jetpack Compose, WebSocket.
+    Private repository: the code is not public.
+    A Rust daemon on the PC and a Jetpack Compose app turn a phone on the desk into a control deck: workspaces, live telemetry, quick actions, a read-only Git inspector and a Claude Code session monitor.
+  answer: "The HyprDeck source code is not public, because its repository is private."
+  supported: true
+- case_id: null
+  title: "HyprDeck: Summary"
+  passage: |-
+    An Android phone on a desk stand becomes a control deck for a PC running Hyprland, a Linux window manager, on the same network. A Rust daemon on the PC streams workspaces, live system telemetry and alerts from Claude Code sessions (an AI coding agent) to a Jetpack Compose app, which also has quick actions and a read-only Git inspector. The app pairs by scanning a QR code and finds the PC again over mDNS when its address changes. Both sides test against the same protocol fixtures. The repository is private.
+  answer: "The app has quick actions and a Git inspector for committing changes on the PC."
+  supported: false
+  why: "The Git inspector is read-only."
+- case_id: nncraft-autograd
+  title: "NNCraft: Decisions"
+  passage: |-
+    - There is no autograd. Each layer computes its gradient by hand, which takes longer to build and makes every step visible.
+    - Softmax lives inside categorical cross-entropy, so the gradient reduces to the softmax output minus the one-hot target.
+    - Regularization belongs to each Dense layer, with its own L1 and L2 strength, so the penalty and its gradient are computed next to the weights.
+    - A saved model is a JSON file with the architecture, loss and optimizer settings, plus one weight file and one bias file per Dense layer.
+  answer: "No, NNCraft has no autograd. Each layer computes its gradient by hand."
+  supported: true
+- case_id: null
+  title: "NNCraft: Decisions"
+  passage: |-
+    - There is no autograd. Each layer computes its gradient by hand, which takes longer to build and makes every step visible.
+    - Softmax lives inside categorical cross-entropy, so the gradient reduces to the softmax output minus the one-hot target.
+    - Regularization belongs to each Dense layer, with its own L1 and L2 strength, so the penalty and its gradient are computed next to the weights.
+    - A saved model is a JSON file with the architecture, loss and optimizer settings, plus one weight file and one bias file per Dense layer.
+  answer: "A saved NNCraft model is one JSON file with the architecture, the settings and the weights."
+  supported: false
+  why: "The weights are in files of their own."
+- case_id: nncraft-optimizers
+  title: "NNCraft README: ✨ Features Implemented"
+  passage: |-
+    ### 🔧 Core Components
+
+    - **Model Class**:
+        - Encapsulates the neural network architecture, training process, and inference.
+
+    ### 🧩 Layers
+
+    - **Dense (Fully Connected Layer)**
+
+    ### ⚡ Activation Functions
+
+    - **Sigmoid**
+    - **ReLU**
+
+    ### 🚀 Optimizers
+
+    - **Gradient Descent Variants**:
+        - Stochastic Gradient Descent (SGD) with Momentum
+        - AdaGrad
+        - AdaDelta
+        - RMSprop
+        - Adam
+
+    ### 📚 Data Handling
+
+    - **Data Loaders**: Simplifies batch processing and data preparation for training.
+
+    ### 🎯 Loss Functions
+
+    - **Implemented Losses**:
+        - Mean Squared Error (MSE)
+        - Mean Absolute Error (MAE)
+        - Huber Loss
+        - Binary Cross-Entropy
+        - Categorical Cross-Entropy
+
+    ### 🛡️ Regularization Techniques
+
+    - **Dropout**
+    - **L1 Regularization**
+    - **L2 Regularization**
+
+    ---
+  answer: "NNCraft implements Stochastic Gradient Descent (SGD) with Momentum, AdaGrad, AdaDelta, RMSprop, and Adam."
+  supported: true
+- case_id: toshokan-ai
+  title: "toshokan: Summary"
+  passage: |-
+    A terminal manga reader for MangaDex. It searches and browses MangaDex, downloads chapters as .cbz comic archives or as image folders, resumes interrupted downloads, and draws pages as real images in terminals that support kitty, Sixel or iTerm2 graphics, falling back to text-character drawing elsewhere. It remembers reading progress, checks followed manga for new chapters and stays within the API's rate limits. I built it mostly by directing Claude Code, an AI coding agent, and reviewing what it wrote.
+  answer: "Pavle built it mostly by directing Claude Code, an AI coding agent, and reviewing what it wrote."
+  supported: true
+- case_id: null
+  title: "toshokan: Summary"
+  passage: |-
+    A terminal manga reader for MangaDex. It searches and browses MangaDex, downloads chapters as .cbz comic archives or as image folders, resumes interrupted downloads, and draws pages as real images in terminals that support kitty, Sixel or iTerm2 graphics, falling back to text-character drawing elsewhere. It remembers reading progress, checks followed manga for new chapters and stays within the API's rate limits. I built it mostly by directing Claude Code, an AI coding agent, and reviewing what it wrote.
+  answer: "It draws the pages as real images in every terminal."
+  supported: false
+  why: "Only in terminals that support it; elsewhere it falls back to text."
+- case_id: null
+  title: "toshokan: overview"
+  passage: |-
+    toshokan: Manga reader that runs in the terminal, in Rust.
+    Status: finished.
+    Stack: Rust.
+    Source code: https://github.com/jxpaa25/toshokan
+    Search MangaDex, download chapters and read them in the terminal, with real images wherever the terminal can draw them.
+  answer: "toshokan is a popular manga reader for the terminal, written in Rust."
+  supported: false
+  why: "Nothing says that it is popular."
+- case_id: egolubac-posts
+  title: "egolubac.rs: Summary"
+  passage: |-
+    The news portal of the Golubac municipality in Serbia, with local news since 2021. I rebuilt it from scratch after its host suspended the overloaded WordPress site, moved about 2,000 posts to the new one, and maintain it alone. It is live at egolubac.rs, in Serbian Cyrillic.
+  answer: "About 2,000 posts were moved from the old WordPress site to the new egolubac.rs."
+  supported: true
+- case_id: null
+  title: "egolubac.rs: Summary"
+  passage: |-
+    The news portal of the Golubac municipality in Serbia, with local news since 2021. I rebuilt it from scratch after its host suspended the overloaded WordPress site, moved about 2,000 posts to the new one, and maintain it alone. It is live at egolubac.rs, in Serbian Cyrillic.
+  answer: "Pavle started the Golubac municipality's news portal in 2021 and maintains it alone."
+  supported: false
+  why: "The portal has news since 2021; he rebuilt it and did not start it."
+- case_id: null
+  title: "egolubac.rs: Architecture"
+  passage: |-
+    - Next.js and Payload CMS run as one application, with PostgreSQL and nginx beside it in Docker Compose on one VPS. Cloudflare sits in front as the CDN and firewall.
+    - When an editor saves a post, hooks in the CMS refresh only the pages it affects (the post, its category, the home page, the archive, the sitemap and the RSS feed) and clear them from Cloudflare's cache.
+    - Photos are stored in Cloudflare R2 object storage as AVIF and WebP and served from there, not from the server.
+    - Redirects are compiled into a map that the application keeps in memory, so old addresses do not reach the database either.
+    - Every deploy is a Docker image that passed the tests in CI. Going back means deploying the previous image.
+  answer: "Photos are stored on the server as AVIF and WebP and cached by Cloudflare."
+  supported: false
+  why: "They are stored in Cloudflare R2 and served from there."
+- case_id: ai-projects
+  title: "ask-pavle: overview"
+  passage: |-
+    ask-pavle: AI agent that cites its sources.
+    Status: in build.
+    Stack: Python, FastAPI, pgvector.
+    Source code: https://github.com/jxpaa25/ask-pavle
+    A retrieval agent for pavlejosic.dev that will answer questions about my projects and cite a source for every line of its answer.
+  answer: "Pavle is building ask-pavle, an AI agent that answers questions about his work and cites a source for every line of its answer."
+  supported: true
+- case_id: ask-pavle-citations
+  title: "ask-pavle: Decisions"
+  passage: |-
+    - Citations are checked in code after the answer is generated, because a model can ignore an instruction in its prompt. The check proves that each line points to a retrieved passage, not that the passage supports the line. The evals cover that with required facts and an LLM judge.
+    - Retrieval is hybrid because project names, library names and error messages are exact tokens. Full-text search finds them reliably, and embeddings alone can blur them.
+    - The agent is in Python and the site in TypeScript, so two codebases read the same content. The content stays in YAML and Markdown, which both read directly, so there is no export step to fall out of sync.
+    - Evals use deterministic checks first: required citations, required facts, required refusals, no invented URLs and latency. An LLM judge will count only if it agrees with my own labels on at least 90% of a set of 20 or more cases.
+    - Questions are capped at 500 characters. Rate limits use a hash of IP address and user agent with a daily salt, so no IP address is stored. Logs are deleted after 14 days. Production and CI use separate API keys with separate budgets.
+  answer: "The citations are checked in code after the answer is generated, because a model can ignore an instruction in its prompt. This check only proves that each line points to a retrieved passage, not that the passage supports the line."
+  supported: true
+- case_id: null
+  title: "ask-pavle: Decisions"
+  passage: |-
+    - Citations are checked in code after the answer is generated, because a model can ignore an instruction in its prompt. The check proves that each line points to a retrieved passage, not that the passage supports the line. The evals cover that with required facts and an LLM judge.
+    - Retrieval is hybrid because project names, library names and error messages are exact tokens. Full-text search finds them reliably, and embeddings alone can blur them.
+    - The agent is in Python and the site in TypeScript, so two codebases read the same content. The content stays in YAML and Markdown, which both read directly, so there is no export step to fall out of sync.
+    - Evals use deterministic checks first: required citations, required facts, required refusals, no invented URLs and latency. An LLM judge will count only if it agrees with my own labels on at least 90% of a set of 20 or more cases.
+    - Questions are capped at 500 characters. Rate limits use a hash of IP address and user agent with a daily salt, so no IP address is stored. Logs are deleted after 14 days. Production and CI use separate API keys with separate budgets.
+  answer: "IP addresses are stored as they are and deleted after 14 days."
+  supported: false
+  why: "Only a salted hash is used and no IP address is stored."
+- case_id: steward-status
+  title: "egolubac-steward: What I built"
+  passage: |-
+    The model client is done: it calls models through OpenRouter, logs what each call costs, stops at a daily and a monthly budget, and can replay recorded answers in tests. The rest is the design I am implementing now.
+
+    - A collector on the production server reads an nginx log in which IP addresses are already truncated (the last part of each address is dropped: /24 for IPv4, /48 for IPv6), turns it into aggregates and pushes them to the steward every five minutes.
+    - Every night the steward restores the latest database dump from Cloudflare R2 object storage into its own Postgres copy, with editors' accounts left out, and counts the posts and images in it. A dump that fails to restore or comes back with unexpected counts is flagged in the morning report.
+    - Content checks run on that copy, never on production: Latin letters hidden inside Cyrillic words (they break search and are invisible to the eye), images without alt text, and dead links.
+    - The morning report on Telegram is assembled by code from numbers, deviations and upcoming deadlines such as the domain renewal. The model writes a short summary only on days when something deviates.
+    - When Better Stack, the uptime monitor, raises an alert, an agent with read-only tools gathers data from the aggregates, Cloudflare and the database copy and writes a first incident report.
+    - Fixes come from a fixed catalog. Three run after one approval click: purge one URL from the Cloudflare cache, rebuild the site's cached pages, and restart the app. Two are drafts that I apply by hand: a redirect and a Cloudflare firewall (WAF) rule.
+  answer: "The model client is finished, but the rest of the design is still being implemented."
+  supported: true
+- case_id: steward-approval
+  title: "egolubac-steward: What I built"
+  passage: |-
+    The model client is done: it calls models through OpenRouter, logs what each call costs, stops at a daily and a monthly budget, and can replay recorded answers in tests. The rest is the design I am implementing now.
+
+    - A collector on the production server reads an nginx log in which IP addresses are already truncated (the last part of each address is dropped: /24 for IPv4, /48 for IPv6), turns it into aggregates and pushes them to the steward every five minutes.
+    - Every night the steward restores the latest database dump from Cloudflare R2 object storage into its own Postgres copy, with editors' accounts left out, and counts the posts and images in it. A dump that fails to restore or comes back with unexpected counts is flagged in the morning report.
+    - Content checks run on that copy, never on production: Latin letters hidden inside Cyrillic words (they break search and are invisible to the eye), images without alt text, and dead links.
+    - The morning report on Telegram is assembled by code from numbers, deviations and upcoming deadlines such as the domain renewal. The model writes a short summary only on days when something deviates.
+    - When Better Stack, the uptime monitor, raises an alert, an agent with read-only tools gathers data from the aggregates, Cloudflare and the database copy and writes a first incident report.
+    - Fixes come from a fixed catalog. Three run after one approval click: purge one URL from the Cloudflare cache, rebuild the site's cached pages, and restart the app. Two are drafts that I apply by hand: a redirect and a Cloudflare firewall (WAF) rule.
+  answer: "The other two fixes are drafts that Pavle applies by hand himself."
+  supported: true
+- case_id: null
+  title: "egolubac-steward: overview"
+  passage: |-
+    egolubac-steward: AI maintenance assistant for egolubac.rs.
+    Status: in build.
+    Stack: Python, OpenRouter, SQLite.
+    Private repository: the code is not public.
+    An AI maintenance assistant I am building for the eGolubac portal: a morning report, a nightly test that the backup restores, alert investigation, and fixes that run only after I approve them.
+  answer: "egolubac-steward sends Pavle a morning report and tests every night that the backup restores."
+  supported: false
+  why: "It is in build, so it does not do this yet."
+- case_id: steward-approval
+  title: "egolubac-steward: Problem"
+  passage: |-
+    I maintain the portal alone. The routine work takes attention every day and is easy to skip until something breaks: checking traffic and errors, making sure a backup actually restores, finding broken links and missing alt text, reacting to alerts. Giving an AI agent shell access to production would save that time, but it would also add a new way to break the site, including through prompt injection hidden in logs, since a User-Agent header can contain any text. So the steward will have no shell access to production.
+  answer: "The steward has no shell access to production, so it cannot change the live site directly."
+  supported: false
+  why: "The passage does not say what it can change without a shell."
+- case_id: null
+  title: "egolubac-steward: Decisions"
+  passage: |-
+    - Plain code handles everything with a threshold, a count or a fixed rule. The model is used only for new kinds of input, causes that span several sources, and text written for a person. On a quiet day it is not called at all.
+    - The model never sees raw log lines or IP addresses, only numbers, hashes and patterns. A new path or User-Agent reaches it only when a new traffic pattern has to be classified, and then marked as untrusted data.
+    - Because such text can still carry injected instructions, the model's output never triggers anything by itself. It can only name a catalog action. An approval in Telegram is accepted only from my user ID, expires, works once and is bound to a hash of the action and its arguments. On production, `egolubac-action` checks the name and arguments again.
+    - The threat model is mapped to the OWASP Top 10 for LLM applications, with eval cases for prompt injection and for answering "I don't know".
+    - Spending has daily and monthly limits, the agent loop has a step limit, and the OpenRouter key has its own limit.
+  answer: "On a quiet day the steward calls the model once, to write a summary."
+  supported: false
+  why: "On a quiet day the model is not called at all."

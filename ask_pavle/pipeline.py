@@ -56,6 +56,8 @@ class CitedLine:
     """The citation's number, in order of appearance. Lines from one passage share it."""
     title: str
     url: str
+    passage: str
+    """The text it cites. Only the evals read it."""
 
 
 @dataclass(frozen=True)
@@ -123,7 +125,7 @@ def _cite(lines: Sequence[Line], passages: Sequence[Passage]) -> list[CitedLine]
     for line in lines:
         n = numbers.setdefault(line.source, len(numbers) + 1)
         chunk = chunks[line.source]
-        cited.append(CitedLine(text=line.text, n=n, title=chunk.title, url=chunk.url))
+        cited.append(CitedLine(text=line.text, n=n, title=chunk.title, url=chunk.url, passage=chunk.text))
     return cited
 
 

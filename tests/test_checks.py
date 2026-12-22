@@ -19,7 +19,7 @@ def answer(*lines: CitedLine, refused: bool = False) -> AskResult:
 
 
 def line(text: str, n: int = 1, title: str = "Net", url: str = "/projects/net") -> CitedLine:
-    return CitedLine(text=text, n=n, title=title, url=url)
+    return CitedLine(text=text, n=n, title=title, url=url, passage="It has Adam.")
 
 
 # --------------------------------------------------------------------------------------- one case
@@ -105,6 +105,13 @@ def test_the_suite_must_be_fast_enough() -> None:
 
 def test_an_empty_suite_does_not_pass() -> None:
     assert suite_problems([]) != []
+
+
+def test_nine_of_ten_lines_need_a_source_that_supports_them() -> None:
+    good = results("fact", 10, 0)
+    assert suite_problems(good, [True] * 9 + [False]) == []
+    assert suite_problems(good, [True] * 8 + [False] * 2) == ["sources: 8 of 10 lines supported, 90% needed"]
+    assert suite_problems(good, []) == []
 
 
 # ------------------------------------------------------------------------------------- the cases
