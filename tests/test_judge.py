@@ -87,8 +87,8 @@ def test_the_labels_can_tell_a_good_judge_from_one_that_always_says_the_same() -
     saved = load_labels()
     supported = sum(label.supported for label in saved)
     assert len(saved) >= MIN_LABELS
-    for constant in (True, False):
-        assert isinstance(review(FakeJudge(lambda _, c=constant: c), saved, []), str)
+    for always in (FakeJudge(lambda _: True), FakeJudge(lambda _: False)):
+        assert isinstance(review(always, saved, []), str)
     assert 0.4 <= supported / len(saved) <= 0.6
 
 
