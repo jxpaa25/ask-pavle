@@ -34,6 +34,8 @@ class Settings:
     embed_model: str
     daily_cap: int
     salt_secret: str
+    cron_secret: str | None
+    """Without it the nightly purge is refused, never open."""
 
 
 def load_settings() -> Settings:
@@ -46,4 +48,5 @@ def load_settings() -> Settings:
         embed_model=embed_model(),
         daily_cap=int(env.get("AGENT_DAILY_CAP", "25")),
         salt_secret=env["AGENT_SALT_SECRET"],
+        cron_secret=env.get("CRON_SECRET"),
     )

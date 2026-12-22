@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, LiteralString
 
 import psycopg
 from pgvector import Vector
@@ -73,6 +73,15 @@ def connect_ready(conn: psycopg.Connection) -> psycopg.Connection:
     """Registers the vector type on `conn` (after the extension exists)."""
     register_vector(conn)
     return conn
+
+
+def connect(url: str) -> psycopg.Connection:
+    """A connection for one request or job. Close it with `with`.
+
+    Prepared statements stay off: DATABASE_URL goes through Neon's pooler, where the next statement
+    can land on a server connection that never saw them.
+    """
+    return connect_ready(psycopg.connect(url, autocommit=True, prepare_threshold=None))
 
 
 # --------------------------------------------------------------------------------------- index
@@ -189,6 +198,11 @@ def bump_rate(conn: psycopg.Connection, key: str, day: date) -> int:
     return int(row[0])
 
 
+def get_rate(conn: psycopg.Connection, key: str, day: date) -> int:
+    row = conn.execute("select count from rate_counters where key = %s and day = %s", (key, day)).fetchone()
+    return 0 if row is None else int(row[0])
+
+
 def purge(conn: psycopg.Connection, now: datetime) -> tuple[int, int]:
     """Deletes questions older than 14 days and rate counters older than 2 days: (questions, counters)."""
     with conn.transaction():
@@ -212,22 +226,29 @@ def save_eval_run(conn: psycopg.Connection, run: EvalRun) -> int:
     return int(row[0])
 
 
+_EVAL_COLUMNS: LiteralString = "id, created_at, git_sha, deployment_url, model, passed, summary, cases"
+
+
+def _eval_run(row: tuple[Any, ...]) -> EvalRun:
+    return EvalRun(
+        id=row[0],
+        created_at=row[1],
+        git_sha=row[2],
+        deployment_url=row[3],
+        model=row[4],
+        passed=row[5],
+        summary=row[6],
+        cases=row[7],
+    )
+
+
 def list_eval_runs(conn: psycopg.Connection, limit: int = 20) -> list[EvalRun]:
     rows = conn.execute(
-        "select id, created_at, git_sha, deployment_url, model, passed, summary, cases"
-        " from eval_runs order by created_at desc, id desc limit %s",
-        (limit,),
+        f"select {_EVAL_COLUMNS} from eval_runs order by created_at desc, id desc limit %s", (limit,)
     ).fetchall()
-    return [
-        EvalRun(
-            id=r[0],
-            created_at=r[1],
-            git_sha=r[2],
-            deployment_url=r[3],
-            model=r[4],
-            passed=r[5],
-            summary=r[6],
-            cases=r[7],
-        )
-        for r in rows
-    ]
+    return [_eval_run(row) for row in rows]
+
+
+def get_eval_run(conn: psycopg.Connection, run_id: int) -> EvalRun | None:
+    row = conn.execute(f"select {_EVAL_COLUMNS} from eval_runs where id = %s", (run_id,)).fetchone()
+    return None if row is None else _eval_run(row)

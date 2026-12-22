@@ -30,11 +30,13 @@ In build. Done so far:
 - `ask_pavle/verify.py` drops every line that does not cite one of the passages found for the question,
   or that has a link, an email address, a number or a name with non-English letters that the cited
   passage does not have.
-- `main.py` is the FastAPI app, deployed as a Vercel service next to the site. For now it serves
-  only a health check.
+- `main.py` and `ask_pavle/api.py` are the FastAPI service, deployed on Vercel next to the site. It
+  accepts questions only from the site's own pages, allows 8 a day per visitor and 25 in total, and
+  logs questions and answers. A nightly job deletes the ones older than 14 days.
+- `ask_pavle/guard.py` cleans the question and counts visitors without storing an IP address: a visitor
+  is a hash with a key that changes every day.
 
-Next come the public endpoint with its rate limits, and evals that run in CI and are published on the
-site.
+Next come evals that run in CI and are published on the site, and the chat window on the site itself.
 
 ## Stack
 
