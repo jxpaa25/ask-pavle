@@ -32,7 +32,7 @@ used here.
   or that has a link, an email address, a number or a name with non-English letters that the cited
   passage does not have.
 - `main.py` and `ask_pavle/api.py` are the FastAPI service, deployed on Vercel next to the site. It
-  accepts questions only from the site's own pages, allows 8 a day per visitor and 25 in total, and
+  accepts questions only from the site's own pages, allows 8 a day per visitor and 100 in total, and
   logs questions and answers. A nightly job deletes the ones older than 14 days.
 - `ask_pavle/guard.py` cleans the question and counts visitors without storing an IP address: a visitor
   is a hash with a key that changes every day.

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from ask_pavle import api
 from ask_pavle.chunking import make_chunk
-from ask_pavle.config import Settings
+from ask_pavle.config import Settings, load_settings
 from ask_pavle.llm import Usage
 from ask_pavle.prompts import FALLBACK, REFUSAL
 from ask_pavle.store import EvalRun, QaEntry, activate, bump_rate, log_qa, save_eval_run
@@ -160,6 +160,15 @@ def test_a_visitor_has_eight_questions_a_day(ready: Site) -> None:
     assert ready.client.get("/api/agent/limits").json() == {"remaining": 0}
     # A blocked visitor does not use up the questions of everyone else.
     assert ready.ask(**{"x-forwarded-for": "203.0.113.8"}).json()["remaining"] == 7
+
+
+def test_everyone_together_gets_100_questions_a_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("DATABASE_URL", "AI_GATEWAY_API_KEY", "AGENT_SALT_SECRET"):
+        monkeypatch.setenv(name, "x")
+    monkeypatch.delenv("AGENT_DAILY_CAP", raising=False)
+    assert load_settings().daily_cap == 100
+    monkeypatch.setenv("AGENT_DAILY_CAP", "30")
+    assert load_settings().daily_cap == 30
 
 
 @pytest.mark.db

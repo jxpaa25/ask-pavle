@@ -46,7 +46,7 @@ def load_settings() -> Settings:
         gateway_api_key=env["AI_GATEWAY_API_KEY"],
         chat_model=chat_model(),
         embed_model=embed_model(),
-        daily_cap=int(env.get("AGENT_DAILY_CAP", "25")),
+        daily_cap=int(env.get("AGENT_DAILY_CAP", "100")),
         salt_secret=env["AGENT_SALT_SECRET"],
         cron_secret=env.get("CRON_SECRET"),
     )

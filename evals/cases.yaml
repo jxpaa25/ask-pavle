@@ -99,7 +99,7 @@
   must_include: [egolubac, restaurant]
 - id: ai-projects
   kind: multi
-  question: What AI agents has he worked on?
+  question: What AI agents has he built, and what is he building now?
   must_include: [ask-pavle, steward]
 - id: model-costs
   kind: multi
