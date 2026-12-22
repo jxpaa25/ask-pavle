@@ -55,6 +55,7 @@ def _record(r: CaseResult) -> dict[str, Any]:
     return {
         "id": r.case.id,
         "kind": r.case.kind,
+        "history": [{"q": turn.q, "a": turn.a} for turn in r.case.history],
         "question": r.case.question,
         "passed": not r.problems,
         "problems": r.problems,
