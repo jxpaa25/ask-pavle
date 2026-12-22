@@ -35,8 +35,12 @@ In build. Done so far:
   logs questions and answers. A nightly job deletes the ones older than 14 days.
 - `ask_pavle/guard.py` cleans the question and counts visitors without storing an IP address: a visitor
   is a hash with a key that changes every day.
+- `evals/` asks the real agent 44 questions and checks the answers in code: expected facts, a citation on
+  every line, "I don't know" where the materials say nothing, and refusals of off-topic questions, other
+  languages and prompt injection. CI runs it on every change to the agent or the content. On main, a new
+  index goes live only if it passes.
 
-Next come evals that run in CI and are published on the site, and the chat window on the site itself.
+Next come the chat window and the eval results on the site itself.
 
 ## Stack
 
@@ -54,6 +58,13 @@ The database tests need Postgres with pgvector and are skipped without it:
 ```sh
 docker run -d --rm -p 54329:5432 -e POSTGRES_PASSWORD=pg pgvector/pgvector:pg17
 TEST_DATABASE_URL=postgresql://postgres:pg@localhost:54329/postgres uv run pytest
+```
+
+The evals call real models, so they need a [Vercel AI Gateway](https://vercel.com/ai-gateway) key, and
+they need the site's content:
+
+```sh
+CONTENT_DIR=... DATABASE_URL=... AI_GATEWAY_API_KEY=... uv run python -m evals.run
 ```
 
 The tests that read the site's `content/` folder, and the one that checks that the banned-word list

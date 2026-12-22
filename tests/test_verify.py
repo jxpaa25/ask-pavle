@@ -103,6 +103,13 @@ def test_numbers_and_names_must_be_in_the_cited_passage(text: str, expected: boo
     assert bool(verify([Line(text, "S1")], passages)) is expected
 
 
+def test_a_line_about_the_passages_themselves_is_dropped() -> None:
+    about = make_chunk("project:a", "A: Design", "It merges two lists into six passages.", "/projects/a")
+    passages = [*PASSAGES, Passage(id=about.id, chunk=about, label="S3")]
+    assert verify([Line("The passages do not mention Kafka.", "S1")], passages) == []
+    assert verify([Line("It answers from six passages.", "S3")], passages) != []
+
+
 def test_a_banned_word_never_reaches_an_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     banned = frozenset({hashlib.sha256(b"forbidden").hexdigest()})
     monkeypatch.setattr(verify_module, "banned_words_in", lambda text: banned_words_in(text, banned))

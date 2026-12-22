@@ -14,6 +14,7 @@ from ask_pavle.store import (
     active_version,
     bump_rate,
     create_version,
+    drop_old_versions,
     insert_chunks,
     list_eval_runs,
     log_qa,
@@ -76,6 +77,15 @@ def test_activation_refuses_an_incomplete_version(db: psycopg.Connection) -> Non
     with pytest.raises(IncompleteVersion):
         activate(db, empty)
     assert active_version(db) is None
+
+
+def test_old_versions_go_but_never_the_active_one(db: psycopg.Connection) -> None:
+    old_active, old, new = (full_version(db, sha) for sha in "abc")
+    activate(db, old_active)
+    db.execute("update index_versions set created_at = now() - interval '8 days' where id <> %s", (new,))
+    assert drop_old_versions(db, datetime.now(UTC)) == 1
+    left = {row[0] for row in db.execute("select distinct version_id from chunks").fetchall()}
+    assert left == {old_active, new} and old not in left
 
 
 def test_chunks_get_full_text_search_and_vectors(db: psycopg.Connection) -> None:

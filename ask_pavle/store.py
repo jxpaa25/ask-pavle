@@ -23,6 +23,7 @@ DIMS = 1536
 MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "migrations"
 QA_LOG_DAYS = 14
 RATE_COUNTER_DAYS = 2
+OLD_VERSION_DAYS = 7
 
 
 class IncompleteVersion(Exception):
@@ -132,6 +133,13 @@ def project_lines(conn: psycopg.Connection, version_id: int) -> list[str]:
         (version_id,),
     ).fetchall()
     return [str(row[0]) for row in rows]
+
+
+def drop_old_versions(conn: psycopg.Connection, now: datetime) -> int:
+    """Deletes versions older than 7 days that are not active. Every change builds a new one; an old
+    one can be built again from the same commit, mostly from the cache."""
+    cutoff = now - timedelta(days=OLD_VERSION_DAYS)
+    return conn.execute("delete from index_versions where not active and created_at < %s", (cutoff,)).rowcount
 
 
 def cached_embeddings(conn: psycopg.Connection, model: str, hashes: Sequence[str]) -> dict[str, list[float]]:

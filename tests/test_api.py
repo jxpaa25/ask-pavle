@@ -246,7 +246,7 @@ def test_the_nightly_purge_deletes_old_logs(site: Site) -> None:
     log_qa(db, QaEntry(question="new", answer={}, citations=[], latency_ms=1, tokens_in=1, tokens_out=1))
     bump_rate(db, "k", datetime.now(UTC).date() - timedelta(days=5))
     response = site.client.post("/api/agent/cron/purge", headers={"authorization": "Bearer cron"})
-    assert response.json() == {"qa_log": 1, "rate_counters": 1}
+    assert response.json() == {"qa_log": 1, "rate_counters": 1, "index_versions": 0}
     assert db.execute("select question from qa_log").fetchall() == [("new",)]
 
 

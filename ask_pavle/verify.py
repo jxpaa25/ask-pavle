@@ -16,6 +16,7 @@ _ADDRESS = re.compile(r"(?:https?://|www\.)[^\s<>\"'`)\]|]+|[\w.+-]+@[\w-]+(?:\.
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _WORD = re.compile(r"[^\W\d_]+")
+_PASSAGE = re.compile(r"\bpassages?\b", re.IGNORECASE)
 _ALWAYS_KNOWN = {"Josić"}
 
 
@@ -26,7 +27,7 @@ class Line:
     """The label of the passage it cites, `S1` to `S6`."""
 
 
-def _addresses(text: str) -> set[str]:
+def addresses(text: str) -> set[str]:
     """The URLs and email addresses in `text`, without the punctuation that ends a sentence."""
     return {found.rstrip(".,;:!?*/") for found in _ADDRESS.findall(text)}
 
@@ -35,10 +36,13 @@ def _facts(text: str) -> set[str]:
     """What a line can only have copied: addresses, numbers and names with letters outside ASCII.
 
     Models sometimes misspell names such as "Končar", and a wrong name looks as sure as a right one.
+    The word "passage" counts too. In a line that did not copy it, the model is talking about its own
+    input, as in "The passages do not mention Kafka", and no source says that.
     """
     numbers = {found.replace(",", "") for found in _NUMBER.findall(text)}
     names = {word for word in _WORD.findall(text) if not word.isascii()}
-    return _addresses(text) | numbers | names
+    about_input = {"passage"} if _PASSAGE.search(text) else set()
+    return addresses(text) | numbers | names | about_input
 
 
 def verify(lines: Sequence[Line], passages: Sequence[Passage]) -> list[Line]:

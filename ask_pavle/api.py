@@ -31,6 +31,7 @@ from .store import (
     active_version,
     bump_rate,
     connect,
+    drop_old_versions,
     get_eval_run,
     get_rate,
     list_eval_runs,
@@ -204,14 +205,16 @@ def eval_run(run_id: int, conn: ConnDep) -> dict[str, Any]:
 
 @router.post("/cron/purge")
 def purge_old_logs(request: Request, conn: ConnDep, settings: SettingsDep) -> dict[str, int]:
-    """Deletes questions older than 14 days and counters older than 2. Vercel calls it every night
-    (`schedules` in the site's vercel.json) with CRON_SECRET, and nobody else may."""
+    """Deletes questions older than 14 days, counters older than 2 and index versions older than 7 that
+    are not in use. Vercel calls it every night (`schedules` in the site's vercel.json) with
+    CRON_SECRET, and nobody else may."""
     sent = request.headers.get("authorization", "")
     expected = f"Bearer {settings.cron_secret}"
     if not settings.cron_secret or not hmac.compare_digest(sent.encode(), expected.encode()):
         raise HTTPException(401, "unauthorized")
-    questions, counters = purge(conn, datetime.now(UTC))
-    return {"qa_log": questions, "rate_counters": counters}
+    now = datetime.now(UTC)
+    questions, counters = purge(conn, now)
+    return {"qa_log": questions, "rate_counters": counters, "index_versions": drop_old_versions(conn, now)}
 
 
 @router.get("/health")
