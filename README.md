@@ -22,11 +22,12 @@ In build. Done so far:
 - `ask_pavle/indexer.py` builds a version of the index: it downloads the READMEs at their pinned
   commits, embeds only the passages that changed (through Vercel AI Gateway, `ask_pavle/llm.py`) and
   refuses to activate a version that misses the CV, a project or a README.
+- `ask_pavle/retrieval.py` finds the six passages an answer may use: it searches by meaning (pgvector)
+  and by words (PostgreSQL full-text search) and merges both with reciprocal rank fusion.
 - `main.py` is the FastAPI app, deployed as a Vercel service next to the site. For now it serves
   only a health check.
 
-Next come hybrid retrieval (pgvector and PostgreSQL full-text search, merged with reciprocal rank
-fusion), the answer pipeline with its citation check, rate limits, and evals that run in CI and are
+Next come the answer pipeline with its citation check, rate limits, and evals that run in CI and are
 published on the site.
 
 ## Stack
