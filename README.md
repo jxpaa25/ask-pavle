@@ -24,11 +24,16 @@ In build. Done so far:
   refuses to activate a version that misses the CV, a project or a README.
 - `ask_pavle/retrieval.py` finds the six passages an answer may use: it searches by meaning (pgvector)
   and by words (PostgreSQL full-text search) and merges both with reciprocal rank fusion.
+- `ask_pavle/pipeline.py` takes one question from start to finish: a scope check that also rewrites a
+  follow-up into a standalone question, the search, and an answer written line by line with a source
+  on each line. The prompts are in `ask_pavle/prompts.py`.
+- `ask_pavle/verify.py` drops every line that does not cite one of the passages found for the question,
+  or that has a link or an email address the cited passage does not have.
 - `main.py` is the FastAPI app, deployed as a Vercel service next to the site. For now it serves
   only a health check.
 
-Next come the answer pipeline with its citation check, rate limits, and evals that run in CI and are
-published on the site.
+Next come the public endpoint with its rate limits, and evals that run in CI and are published on the
+site.
 
 ## Stack
 

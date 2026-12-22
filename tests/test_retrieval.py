@@ -2,9 +2,9 @@ from itertools import permutations
 
 import psycopg
 import pytest
-from fakes import FakeLLM
+from fakes import FakeLLM, index
 
-from ask_pavle.chunking import Chunk, make_chunk
+from ask_pavle.chunking import make_chunk
 from ask_pavle.retrieval import (
     CANDIDATES,
     ModelMismatch,
@@ -14,7 +14,6 @@ from ask_pavle.retrieval import (
     search,
     without_name,
 )
-from ask_pavle.store import create_version, insert_chunks
 
 
 def test_rrf_prefers_items_in_both_lists() -> None:
@@ -45,13 +44,6 @@ ACTION = make_chunk(
 OPTIMIZERS = make_chunk(
     "project:net#Built", "Net: What I built", "Adam, RMSprop and other optimizers.", "/projects/net"
 )
-
-
-def index(db: psycopg.Connection, chunks: list[Chunk], llm: FakeLLM | None = None) -> int:
-    llm = llm or FakeLLM()
-    version = create_version(db, content_sha="x", embed_model=llm.embed_model, chunk_count=len(chunks))
-    insert_chunks(db, version, chunks, llm.embed([c.text for c in chunks]))
-    return version
 
 
 @pytest.mark.db

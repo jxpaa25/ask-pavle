@@ -22,6 +22,10 @@ def embed_model() -> str:
     return os.environ.get("AGENT_EMBED_MODEL", "openai/text-embedding-3-small")
 
 
+def chat_model() -> str:
+    return os.environ.get("AGENT_CHAT_MODEL", "anthropic/claude-haiku-5.5")
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -38,7 +42,7 @@ def load_settings() -> Settings:
     return Settings(
         database_url=env["DATABASE_URL"],
         gateway_api_key=env["AI_GATEWAY_API_KEY"],
-        chat_model=env.get("AGENT_CHAT_MODEL", "anthropic/claude-haiku-5.5"),
+        chat_model=chat_model(),
         embed_model=embed_model(),
         daily_cap=int(env.get("AGENT_DAILY_CAP", "25")),
         salt_secret=env["AGENT_SALT_SECRET"],

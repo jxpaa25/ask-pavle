@@ -27,7 +27,7 @@ import yaml
 from . import store
 from .banned import banned_words_in
 from .chunking import Chunk, load_chunks, project_url, readme_key, readme_url
-from .config import CONTENT_DIR, embed_model
+from .config import CONTENT_DIR, chat_model, embed_model
 from .content import load_content
 from .llm import LLM, GatewayLLM
 
@@ -202,7 +202,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 version_id = args.version_id
                 activate_version(conn, CONTENT_DIR, version_id)
             else:
-                llm = GatewayLLM(os.environ["AI_GATEWAY_API_KEY"], embed_model=embed_model())
+                llm = GatewayLLM(
+                    os.environ["AI_GATEWAY_API_KEY"], chat_model=chat_model(), embed_model=embed_model()
+                )
                 version_id = build_index(conn, llm, CONTENT_DIR, activate=args.activate)
         except (store.IncompleteVersion, BannedWord, httpx.HTTPError, openai.OpenAIError) as error:
             print(f"The index did not change: {error}", file=sys.stderr)
