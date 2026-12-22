@@ -126,6 +126,14 @@ def test_the_rewritten_question_is_searched_and_answered(db: psycopg.Connection,
 
 
 @pytest.mark.db
+def test_the_scope_check_knows_the_projects_in_the_index(db: psycopg.Connection) -> None:
+    overview = make_chunk("project:site", "example.rs: overview", "example.rs: A portal.\nLive.", "/x")
+    llm = FakeLLM(OUT_OF_SCOPE)
+    ask(db, llm, "Why did example.rs move?", [], version_id=index(db, [NET, CV, overview]))
+    assert "<projects>\nexample.rs: A portal.\n</projects>" in llm.prompts[0][1]
+
+
+@pytest.mark.db
 def test_all_dropped_gives_fallback_text(db: psycopg.Connection, version: int) -> None:
     llm = FakeLLM(in_scope("Is Net popular?"), lines(("It has a million users.", "S9")))
     result = ask(db, llm, "Is Net popular?", [])

@@ -79,6 +79,30 @@ def test_a_url_must_come_from_the_passage_the_line_cites() -> None:
     assert not kept("See https://github.com/someone/net/blob/abc/README.md", "S1")
 
 
+SCHOOL = make_chunk(
+    "cv:education/school",
+    "Education: IT",
+    "School “Rade Končar” (2019 to 2023), 2,000 pupils, 0.3% fee.",
+    "/cv",
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("He went to Rade Končar from 2019 to 2023.", True),
+        ("Pavle Josić paid a fee of 0.3%.", True),
+        ("It had 2000 pupils.", True),
+        ("He went to Rade Koštar.", False),
+        ("He finished in 2024.", False),
+        ("The fee was 3%.", False),
+    ],
+)
+def test_numbers_and_names_must_be_in_the_cited_passage(text: str, expected: bool) -> None:
+    passages = [Passage(id=SCHOOL.id, chunk=SCHOOL, label="S1")]
+    assert bool(verify([Line(text, "S1")], passages)) is expected
+
+
 def test_a_banned_word_never_reaches_an_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     banned = frozenset({hashlib.sha256(b"forbidden").hexdigest()})
     monkeypatch.setattr(verify_module, "banned_words_in", lambda text: banned_words_in(text, banned))

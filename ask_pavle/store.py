@@ -115,6 +115,16 @@ def version_urls(conn: psycopg.Connection, version_id: int) -> set[str]:
     return {row[0] for row in rows}
 
 
+def project_lines(conn: psycopg.Connection, version_id: int) -> list[str]:
+    """`<title>: <tagline>.` of each project: the first line of its overview (`project:<slug>`)."""
+    rows = conn.execute(
+        "select split_part(text, E'\\n', 1) from chunks"
+        " where version_id = %s and source ~ '^project:[^#]+$' order by source",
+        (version_id,),
+    ).fetchall()
+    return [str(row[0]) for row in rows]
+
+
 def cached_embeddings(conn: psycopg.Connection, model: str, hashes: Sequence[str]) -> dict[str, list[float]]:
     """The embeddings `model` already made, by the hash of the embedded text."""
     rows = conn.execute(

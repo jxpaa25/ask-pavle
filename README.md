@@ -28,7 +28,8 @@ In build. Done so far:
   follow-up into a standalone question, the search, and an answer written line by line with a source
   on each line. The prompts are in `ask_pavle/prompts.py`.
 - `ask_pavle/verify.py` drops every line that does not cite one of the passages found for the question,
-  or that has a link or an email address the cited passage does not have.
+  or that has a link, an email address, a number or a name with non-English letters that the cited
+  passage does not have.
 - `main.py` is the FastAPI app, deployed as a Vercel service next to the site. For now it serves
   only a health check.
 

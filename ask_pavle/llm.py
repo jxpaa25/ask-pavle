@@ -10,7 +10,8 @@ import openai
 GATEWAY_URL = "https://ai-gateway.vercel.sh/v1"
 EMBED_BATCH = 100
 """Texts per embedding request. Chunks are short, so a batch stays far below the API's token limit."""
-TIMEOUT_SECONDS = 30.0
+TIMEOUT_SECONDS = 10.0
+"""A call normally takes one or two seconds. One that hangs is dropped and retried while a visitor waits."""
 
 
 @dataclass(frozen=True)

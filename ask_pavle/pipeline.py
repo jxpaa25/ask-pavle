@@ -22,7 +22,7 @@ from .prompts import (
     scope_prompt,
 )
 from .retrieval import Passage, search
-from .store import active_version
+from .store import active_version, project_lines
 from .verify import Line, verify
 
 MAX_QUESTION = 500
@@ -75,10 +75,16 @@ class AskResult:
         return FALLBACK if self.fallback else None
 
 
-def scope_check(llm: LLM, question: str, history: Sequence[Turn]) -> tuple[Scope, Usage]:
-    """Decides whether to answer, and rewrites a follow-up so that search can work with it."""
+def scope_check(
+    llm: LLM, question: str, history: Sequence[Turn], projects: Sequence[str] = ()
+) -> tuple[Scope, Usage]:
+    """Decides whether to answer, and rewrites a follow-up so that search can work with it.
+
+    `projects` name and describe what is in the index: the model cannot tell otherwise that
+    egolubac.rs is Pavle's work and not just some website.
+    """
     reply, usage = llm.complete_json(
-        SCOPE_SYSTEM, scope_prompt(question, history), schema=SCOPE_SCHEMA, max_tokens=SCOPE_TOKENS
+        SCOPE_SYSTEM, scope_prompt(question, history, projects), schema=SCOPE_SCHEMA, max_tokens=SCOPE_TOKENS
     )
     reply = reply or {}
     standalone = str(reply.get("standalone_question", "")).strip()
@@ -130,7 +136,7 @@ def ask(
     version_id = active_version(conn) if version_id is None else version_id
     if version_id is None:
         raise IndexNotReady
-    scope, usage = scope_check(llm, question, history)
+    scope, usage = scope_check(llm, question, history, project_lines(conn, version_id))
     if not scope.in_scope:
         return AskResult(lines=[], refused=True, fallback=False, usage=usage)
     passages = search(conn, llm, version_id, scope.standalone)
