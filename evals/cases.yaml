@@ -110,7 +110,7 @@
   must_include: [NNCraft, toshokan, finished]
 - id: study-and-work
   kind: multi
-  question: What does he study, and what work does he do besides that?
+  question: What does he study, and what does he do as a freelancer?
   must_include: ['Software and Information Engineering', freelanc]
 
 # ---------------------------------------------------------------------------------------- unknown
