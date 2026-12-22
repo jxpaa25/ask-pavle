@@ -5,7 +5,15 @@ import pytest
 from fakes import FakeLLM
 
 from ask_pavle.chunking import Chunk, make_chunk
-from ask_pavle.retrieval import CANDIDATES, ModelMismatch, by_meaning, by_words, rrf_merge, search
+from ask_pavle.retrieval import (
+    CANDIDATES,
+    ModelMismatch,
+    by_meaning,
+    by_words,
+    rrf_merge,
+    search,
+    without_name,
+)
 from ask_pavle.store import create_version, insert_chunks
 
 
@@ -64,6 +72,31 @@ def test_a_question_matches_passages_that_hold_only_some_of_its_words(db: psycop
 def test_an_excluded_word_does_not_match_everything_else(db: psycopg.Connection) -> None:
     version = index(db, [*FILLER, OPTIMIZERS])
     assert [c.id for c in by_words(db, version, "optimizers -docker")] == [OPTIMIZERS.id]
+
+
+@pytest.mark.parametrize(
+    ("question", "searched"),
+    [
+        ("Where did Pavle study?", "Where did he study?"),
+        ("What is Pavle's degree?", "What is his degree?"),
+        ("Who is pavle josic?", "Who is he?"),
+        ("Pavle Josi\u0107\u2019s projects", "his projects"),
+        ("How does ask-pavle cite sources?", "How does ask-pavle cite sources?"),
+        ("Is pavlejosic.dev live?", "Is pavlejosic.dev live?"),
+    ],
+)
+def test_his_name_is_searched_as_a_pronoun(question: str, searched: str) -> None:
+    assert without_name(question) == searched
+
+
+@pytest.mark.db
+def test_his_name_does_not_favour_passages_that_spell_it_out(db: psycopg.Connection) -> None:
+    person = make_chunk("cv:profile", "Profile", "Pavle, engineer.", "/cv")
+    version = index(db, [*FILLER, person])
+    llm = FakeLLM()
+    search(db, llm, version, "Where did Pavle study?")
+    assert llm.embedded == ["Where did he study?"]
+    assert by_words(db, version, without_name("Where did Pavle study?")) == []
 
 
 @pytest.mark.db

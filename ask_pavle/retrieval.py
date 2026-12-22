@@ -5,6 +5,7 @@ such as a library or a command, which embeddings blur.
 """
 
 import math
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -20,6 +21,10 @@ CANDIDATES = 20
 PASSAGES = 6
 RRF_K = 60
 """The usual constant for reciprocal rank fusion: it keeps one first place from outweighing the rest."""
+
+_HIS_NAME = re.compile(
+    r"(?<![\w-])(?:pavle\s+josi[cć]|pavle|josi[cć])(?P<owns>['\u2019]s)?(?![\w-])", re.IGNORECASE
+)
 
 
 class ModelMismatch(Exception):
@@ -46,6 +51,15 @@ def rrf_merge(lists: Sequence[Sequence[str]], k: int = RRF_K, top: int = PASSAGE
     # fsum does not depend on the order of its terms, and ties go to the smaller ID, so the result
     # is the same whichever list comes first.
     return sorted(shares, key=lambda item: (-math.fsum(shares[item]), item))[:top]
+
+
+def without_name(question: str) -> str:
+    """Pavle's name as "he" or "his"; the project name ask-pavle stays.
+
+    Every passage is about him, so his name says nothing about which one to pick, yet it pulls both
+    searches towards the passages that spell it out, above all those about ask-pavle.
+    """
+    return _HIS_NAME.sub(lambda name: "his" if name["owns"] else "he", question)
 
 
 def by_meaning(conn: psycopg.Connection, version_id: int, vector: Sequence[float]) -> list[Chunk]:
@@ -87,6 +101,7 @@ def search(conn: psycopg.Connection, llm: LLM, version_id: int, query: str) -> l
     if row is None or row[0] != llm.embed_model:
         built_by = "nothing (it does not exist)" if row is None else row[0]
         raise ModelMismatch(f"version {version_id} was built by {built_by}, not by {llm.embed_model}")
+    query = without_name(query)
     [vector] = llm.embed([query])
     found = [by_meaning(conn, version_id, vector), by_words(conn, version_id, query)]
     chunks = {c.id: c for part in found for c in part}
