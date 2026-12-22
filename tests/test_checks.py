@@ -107,10 +107,10 @@ def test_an_empty_suite_does_not_pass() -> None:
     assert suite_problems([]) != []
 
 
-def test_nine_of_ten_lines_need_a_source_that_supports_them() -> None:
+def test_three_of_four_lines_need_a_source_that_supports_them() -> None:
     good = results("fact", 10, 0)
-    assert suite_problems(good, [True] * 9 + [False]) == []
-    assert suite_problems(good, [True] * 8 + [False] * 2) == ["sources: 8 of 10 lines supported, 90% needed"]
+    assert suite_problems(good, [True] * 3 + [False]) == []
+    assert suite_problems(good, [True] * 2 + [False] * 2) == ["sources: 2 of 4 lines supported, 75% needed"]
     assert suite_problems(good, []) == []
 
 

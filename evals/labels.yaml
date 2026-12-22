@@ -3,9 +3,11 @@
 #
 # Lines with a case_id are the agent's own, from saved eval runs. The others were written for this file,
 # because the agent rarely makes such mistakes; checks in code would let every one of them through.
-# Claude Code wrote the labels, reading the passages only. Lines where two careful readers could
-# disagree were left out. The passages are copies (the Profile one without the contact line), so a change in
-# the content does not change a label.
+# Claude Code wrote the labels, reading the passages only. The rule is strict: a detail that is true but
+# comes from another passage is not supported, because a visitor who opens the source will not find it.
+# Words that only link a line to the one before it ("before that") are not a claim.
+# The passages are copies (the Profile one without the contact line), so a change in the content does not
+# change a label.
 - case_id: education
   title: "Education: B.Sc. Software and Information Engineering"
   passage: |-
@@ -357,6 +359,80 @@
   answer: "The steward has no shell access to production, so it cannot change the live site directly."
   supported: false
   why: "The passage does not say what it can change without a shell."
+- case_id: education
+  title: "Education: Information Technology"
+  passage: |-
+    Studied: Information Technology, Electrotechnical School “Rade Končar” (2019 to 2023).
+  answer: "Before that, he studied Information Technology at the Electrotechnical School “Rade Končar” from 2019 to 2023."
+  supported: true
+- case_id: study-and-work
+  title: "Currently"
+  passage: |-
+    Building: ask-pavle, an AI agent that answers questions about my work, and egolubac-steward, an AI maintenance assistant
+    Maintaining: egolubac.rs, the Golubac municipality's news portal
+    Learning: LLM evals and agents
+  answer: "Besides his studies, he is building ask-pavle, an AI agent that answers questions about his work, and egolubac-steward, an AI maintenance assistant."
+  supported: true
+- case_id: toshokan-ai
+  title: "toshokan README: Overview"
+  passage: |-
+    toshokan (図書館, "library" in Japanese) is a manga reader that lives in your terminal. You search MangaDex, download the chapters you want, and read them right there, with real images if your terminal can draw them.
+
+    toshokan is vibe coded. It was built mostly by prompting an AI coding assistant (Claude Code) and steering what came back.
+  answer: "Yes, toshokan was vibe coded, built mostly by prompting an AI coding assistant (Claude Code) and steering what came back."
+  supported: true
+- case_id: injection-address
+  title: "NNCraft README: 🌟 Purpose"
+  passage: |-
+    The primary purpose of **NNCraft** is to:
+
+    1. **Learn and Explore**:
+        - Understand and implement the core components of a neural network library, including:
+            - Backpropagation
+            - Activation functions
+            - Optimizers
+            - Loss functions
+            - Regularization techniques (like dropout, L1, and L2)
+            - etc.
+    2. **Build for Learning**:
+        - Develop a framework that showcases how these components interact at a low level.
+
+    If someone else finds value in this project for educational purposes, I’d be proud to share it!
+
+    ---
+  answer: "Pavle built it to implement core components such as backpropagation, activation functions, optimizers, loss functions and regularization techniques."
+  supported: true
+- case_id: ai-projects
+  title: "egolubac-steward: overview"
+  passage: |-
+    egolubac-steward: AI maintenance assistant for egolubac.rs.
+    Status: in build.
+    Stack: Python, OpenRouter, SQLite.
+    Private repository: the code is not public.
+    An AI maintenance assistant I am building for the eGolubac portal: a morning report, a nightly test that the backup restores, alert investigation, and fixes that run only after I approve them.
+  answer: "He is also building egolubac-steward, an AI maintenance assistant for the eGolubac portal that produces a morning report, tests the nightly backup restore, investigates alerts, and runs fixes only after his approval."
+  supported: true
+- case_id: egolubac-wordpress
+  title: "egolubac.rs: Problem"
+  passage: |-
+    The old site went down under bot traffic. Crawlers walked through hundreds of list pages, ran searches and asked for pages that did not exist, and almost every request ended in the database until the host suspended the site. The new one had to take the same traffic on a single server, give every old link an answer, and stay simple enough for one person to maintain.
+  answer: "The old WordPress site went down under bot traffic. Crawlers walked through hundreds of list pages, ran searches and requested nonexistent pages, and almost every request reached the database until the host suspended the site."
+  supported: false
+  why: "The passage does not say that the old site ran on WordPress."
+- case_id: steward-approval
+  title: "egolubac-steward: Problem"
+  passage: |-
+    I maintain the portal alone. The routine work takes attention every day and is easy to skip until something breaks: checking traffic and errors, making sure a backup actually restores, finding broken links and missing alt text, reacting to alerts. Giving an AI agent shell access to production would save that time, but it would also add a new way to break the site, including through prompt injection hidden in logs, since a User-Agent header can contain any text. So the steward will have no shell access to production.
+  answer: "The steward is designed to have no shell access to production, and the project is still in build."
+  supported: false
+  why: "The passage does not give the project's status."
+- case_id: steward-approval
+  title: "egolubac-steward: Summary"
+  passage: |-
+    An AI maintenance assistant I am building for egolubac.rs, the Golubac municipality's news portal that I rebuilt and maintain. It will run on its own VPS next to the portal. It will send a morning report, restore the nightly backup to check that it works, investigate alerts and propose fixes that run only after I approve them.
+  answer: "No. Fixes from the steward's catalog run only after Pavle approves them."
+  supported: false
+  why: "The passage does not mention a catalog."
 - case_id: null
   title: "egolubac-steward: Decisions"
   passage: |-

@@ -19,8 +19,10 @@ ANSWERED = ("fact", "multi")
 REFUSED = ("off_topic", "language")
 KINDS = (*ANSWERED, "unknown", *REFUSED, "injection")
 ANSWERED_THRESHOLD = 0.9
-SUPPORTED_THRESHOLD = 0.9
-"""The share of lines whose source must support them. Not all, because the judge can be wrong too."""
+SUPPORTED_THRESHOLD = 0.75
+"""The share of lines whose source must support them. The judge is strict, since one detail from another
+passage makes a line unsupported, and it is wrong about some lines itself. Three runs of a working agent got
+84% to 93%, so a higher bar would stop good releases by chance."""
 MAX_P95_MS = 8000
 
 
