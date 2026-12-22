@@ -17,6 +17,11 @@ UNNAMED_STUDIO = "Web design studio (in launch)"
 """What the `@agency` token reads as while the studio has no name (same as web/lib/cv/format.ts)."""
 
 
+def embed_model() -> str:
+    """The indexer and the API both read it here: questions must be embedded like the index was."""
+    return os.environ.get("AGENT_EMBED_MODEL", "openai/text-embedding-3-small")
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -34,7 +39,7 @@ def load_settings() -> Settings:
         database_url=env["DATABASE_URL"],
         gateway_api_key=env["AI_GATEWAY_API_KEY"],
         chat_model=env.get("AGENT_CHAT_MODEL", "anthropic/claude-haiku-5.5"),
-        embed_model=env.get("AGENT_EMBED_MODEL", "openai/text-embedding-3-small"),
+        embed_model=embed_model(),
         daily_cap=int(env.get("AGENT_DAILY_CAP", "25")),
         salt_secret=env["AGENT_SALT_SECRET"],
     )

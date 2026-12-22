@@ -132,10 +132,14 @@ def _repo_line(meta: Data) -> str:
     return "Private repository: the code is not public."
 
 
+def project_url(slug: str) -> str:
+    return f"/projects/{slug}"
+
+
 def _project_chunks(project: Project) -> Iterable[Chunk]:
     m = project.meta
     slug, title = m["slug"], m["title"]
-    url = f"/projects/{slug}"
+    url = project_url(slug)
     lines = [f"{title}: {m['tagline']}.", f"Status: {m['status']}.", f"Stack: {', '.join(m['stack'])}."]
     lines.append(_repo_line(m))
     if m.get("live"):
@@ -153,6 +157,10 @@ def _project_chunks(project: Project) -> Iterable[Chunk]:
 def readme_key(repo: str, sha: str, path: str) -> str:
     """The key of one README in `load_chunks(readmes=...)`: `owner/name@<40-hex sha>/path`."""
     return f"{repo}@{sha}/{path}"
+
+
+def readme_url(repo: str, sha: str, path: str) -> str:
+    return f"https://github.com/{repo}/blob/{sha}/{path}"
 
 
 def _parse_readme_key(key: str) -> tuple[str, str, str]:
@@ -195,7 +203,7 @@ def _pack(body: str, limit: int) -> list[str]:
 def _readme_chunks(key: str, markdown: str) -> Iterable[Chunk]:
     repo, sha, path = _parse_readme_key(key)
     name = repo.split("/", 1)[1]
-    url = f"https://github.com/{repo}/blob/{sha}/{path}"
+    url = readme_url(repo, sha, path)
     for heading, body in split_sections(_clean_readme(markdown)):
         heading = heading or "Overview"
         for i, part in enumerate(_pack(body, MAX_README_CHUNK)):

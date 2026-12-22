@@ -19,6 +19,9 @@ In build. Done so far:
 - `ask_pavle/store.py` and `migrations/` hold the Postgres schema and the code that uses it: a
   versioned index that goes live only when it is complete, an embedding cache, a question log kept
   for 14 days, daily counters per visitor and eval runs.
+- `ask_pavle/indexer.py` builds a version of the index: it downloads the READMEs at their pinned
+  commits, embeds only the passages that changed (through Vercel AI Gateway, `ask_pavle/llm.py`) and
+  refuses to activate a version that misses the CV, a project or a README.
 - `main.py` is the FastAPI app, deployed as a Vercel service next to the site. For now it serves
   only a health check.
 

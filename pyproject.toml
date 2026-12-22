@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["mypy", "pytest", "ruff", "types-PyYAML"]
+dev = ["httpx2", "mypy", "pytest", "ruff", "types-PyYAML"]
 
 [tool.uv]
 package = false

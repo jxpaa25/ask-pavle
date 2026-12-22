@@ -4,7 +4,7 @@ Every function takes an open connection in autocommit mode; the ones that write 
 statement wrap them in a transaction themselves.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -106,6 +106,30 @@ def insert_chunks(
                 (version_id, c.id, c.source, c.title, c.text, c.url, Vector(list(e)))
                 for c, e in zip(chunks, embeddings, strict=True)
             ],
+        )
+
+
+def version_urls(conn: psycopg.Connection, version_id: int) -> set[str]:
+    """Every URL that answers from this version can cite."""
+    rows = conn.execute("select distinct url from chunks where version_id = %s", (version_id,)).fetchall()
+    return {row[0] for row in rows}
+
+
+def cached_embeddings(conn: psycopg.Connection, model: str, hashes: Sequence[str]) -> dict[str, list[float]]:
+    """The embeddings `model` already made, by the hash of the embedded text."""
+    rows = conn.execute(
+        "select chunk_hash, embedding from embed_cache where model = %s and chunk_hash = any(%s)",
+        (model, list(hashes)),
+    ).fetchall()
+    return {row[0]: row[1].to_list() for row in rows}
+
+
+def cache_embeddings(conn: psycopg.Connection, model: str, embeddings: Mapping[str, Sequence[float]]) -> None:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.executemany(
+            "insert into embed_cache (chunk_hash, model, embedding) values (%s, %s, %s)"
+            " on conflict (chunk_hash, model) do nothing",
+            [(key, model, Vector(list(e))) for key, e in embeddings.items()],
         )
 
 
