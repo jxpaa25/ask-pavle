@@ -1,12 +1,20 @@
 from pathlib import Path
 
+import pytest
+
 from ask_pavle.chunking import MAX_README_CHUNK, load_chunks, readme_key
-from ask_pavle.config import CONTENT_DIR
+from ask_pavle.config import CONTENT_DIR, IN_SITE_REPO
 from ask_pavle.content import load_content
+
+needs_content = pytest.mark.skipif(
+    not IN_SITE_REPO and not CONTENT_DIR.is_dir(),
+    reason="needs the site's content/ folder, which is in its private repo (or set CONTENT_DIR)",
+)
 
 MAIN_SECTIONS = ["Summary", "Problem", "What I built", "Architecture", "Decisions", "Stack", "Status"]
 
 
+@needs_content
 def test_every_main_project_yields_seven_sections() -> None:
     chunks = load_chunks(CONTENT_DIR, {})
     content = load_content(CONTENT_DIR)
@@ -20,6 +28,7 @@ def test_every_main_project_yields_seven_sections() -> None:
         assert all(c.text.strip() for c in sections)
 
 
+@needs_content
 def test_every_project_has_an_overview_with_its_repo_status() -> None:
     chunks = {c.source: c for c in load_chunks(CONTENT_DIR, {})}
     for project in load_content(CONTENT_DIR).projects:
@@ -34,6 +43,7 @@ def test_every_project_has_an_overview_with_its_repo_status() -> None:
             assert "github.com" not in overview.text
 
 
+@needs_content
 def test_cv_chunks_cover_profile_experience_education_skills_and_now() -> None:
     sources = {c.source for c in load_chunks(CONTENT_DIR, {})}
     content = load_content(CONTENT_DIR)
@@ -46,11 +56,13 @@ def test_cv_chunks_cover_profile_experience_education_skills_and_now() -> None:
     assert sum(s.startswith("cv:skills/") for s in sources) == len(content.skills)
 
 
+@needs_content
 def test_the_unnamed_studio_is_never_shown_as_a_token() -> None:
     chunks = load_chunks(CONTENT_DIR, {})
     assert not any("@agency" in c.text for c in chunks)
 
 
+@needs_content
 def test_chunk_ids_are_stable_and_unique() -> None:
     first = load_chunks(CONTENT_DIR, {})
     second = load_chunks(CONTENT_DIR, {})
@@ -59,6 +71,7 @@ def test_chunk_ids_are_stable_and_unique() -> None:
     assert all(len(c.id) == 16 for c in first)
 
 
+@needs_content
 def test_no_chunk_contains_banned_words() -> None:
     from ask_pavle.banned import banned_words_in
 

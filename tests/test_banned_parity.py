@@ -1,9 +1,12 @@
 import re
 
+import pytest
+
 from ask_pavle.banned import BANNED_WORD_HASHES, banned_words_in, normalize_word
-from ask_pavle.config import REPO_ROOT
+from ask_pavle.config import IN_SITE_REPO, REPO_ROOT
 
 
+@pytest.mark.skipif(not IN_SITE_REPO, reason="compares with the site's banned.ts, in its private repo")
 def test_banned_hashes_match_web() -> None:
     source = (REPO_ROOT / "web" / "lib" / "content" / "banned.ts").read_text(encoding="utf-8")
     block = source.split("BANNED_WORD_HASHES", 1)[1].split("]);", 1)[0]

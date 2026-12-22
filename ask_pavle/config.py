@@ -7,6 +7,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 """The repository root: `agent/` and `content/` sit next to each other."""
 
+IN_SITE_REPO = (REPO_ROOT / "agent" / "ask_pavle").is_dir()
+"""False in the public mirror (jxpaa25/ask-pavle), which holds agent/ alone, without content/ or web/."""
+
 CONTENT_DIR = Path(os.environ.get("CONTENT_DIR", REPO_ROOT / "content"))
 """The single content source, shared with the site and the CV. Override with `CONTENT_DIR`."""
 
