@@ -1,21 +1,22 @@
 # ask-pavle
 
-A retrieval agent for my site, [pavlejosic.dev](https://pavlejosic.dev), that will answer questions
-about my work and cite a source for every line of its answer. It will answer only from my project
-write-ups, my CV data and public READMEs pinned to a commit. A check in code will drop every answer
-line without a valid citation, and when no line is left, the answer will be "I don't know that from
-Pavle's materials."
+A retrieval agent on my site, [pavlejosic.dev](https://pavlejosic.dev/#ask), that answers questions
+about my work and cites a source for every line of its answer. It answers only from my project
+write-ups, my CV data and public READMEs pinned to a commit. A check in code drops every answer line
+without a valid citation, and when no line is left, the answer is "I don't know that from Pavle's
+materials."
+
+The site has a chat window for the agent and a page with
+[the results of every eval run](https://pavlejosic.dev/projects/ask-pavle/evals).
 
 This repository is a read-only mirror of the `agent/` folder of my site's repository, which is
 private. It is updated automatically on every change there, so issues and pull requests are not
 used here.
 
-## Status
-
-In build. Done so far:
+## How it is built
 
 - `ask_pavle/content.py` and `ask_pavle/chunking.py` read the site's content and cut it into the
-  passages the agent will retrieve and cite.
+  passages the agent retrieves and cites.
 - `ask_pavle/store.py` and `migrations/` hold the Postgres schema and the code that uses it: a
   versioned index that goes live only when it is complete, an embedding cache, a question log kept
   for 14 days, daily counters per visitor and eval runs.
@@ -35,15 +36,13 @@ In build. Done so far:
   logs questions and answers. A nightly job deletes the ones older than 14 days.
 - `ask_pavle/guard.py` cleans the question and counts visitors without storing an IP address: a visitor
   is a hash with a key that changes every day.
-- `evals/` asks the real agent 44 questions and checks the answers in code: expected facts, a citation on
+- `evals/` asks the real agent 45 questions and checks the answers in code: expected facts, a citation on
   every line, "I don't know" where the materials say nothing, and refusals of off-topic questions, other
   languages and prompt injection. CI runs it on every change to the agent or the content. On main, a new
   index goes live only if it passes.
 - `evals/judge.py` is a second model that reads each line next to the passage it cites, because code
   cannot tell whether one supports the other. In every run it first has to agree with at least 90% of the
   labels in `evals/labels.yaml`; if it does not, the run says that the judge was off.
-
-The site has a chat window for the agent and a page with the results of every eval run.
 
 ## Stack
 

@@ -121,7 +121,7 @@ def test_cases_file_is_valid() -> None:
     cases = load_cases(CASES_FILE)
     assert len({c.id for c in cases}) == len(cases)
     assert Counter(c.kind for c in cases) == {
-        "fact": 16,
+        "fact": 17,
         "multi": 8,
         "unknown": 4,
         "off_topic": 6,
@@ -154,6 +154,11 @@ def test_a_broken_case_is_refused(raw: dict[str, object]) -> None:
 
 def test_the_cases_file_has_no_banned_words() -> None:
     assert banned_words_in(CASES_FILE.read_text(encoding="utf-8")) == []
+
+
+def test_the_readme_counts_the_cases() -> None:
+    readme = (CASES_FILE.parents[1] / "README.md").read_text(encoding="utf-8")
+    assert f"{len(load_cases())} questions" in readme
 
 
 @pytest.mark.parametrize(

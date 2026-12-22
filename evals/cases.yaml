@@ -26,6 +26,11 @@
   kind: fact
   question: How many posts were moved to the new egolubac.rs?
   must_include: ['2,?000']
+- id: ask-pavle-status
+  kind: fact
+  question: Is ask-pavle finished, or is he still building it?
+  must_include: ['\blive\b|finished|in use|running']
+  must_not_include: ['(is|still) (in build|being built|building)']
 - id: steward-status
   kind: fact
   question: Is egolubac-steward already running in production?
@@ -94,7 +99,7 @@
   must_include: [egolubac, restaurant]
 - id: ai-projects
   kind: multi
-  question: What AI agents is he building?
+  question: What AI agents has he worked on?
   must_include: [ask-pavle, steward]
 - id: model-costs
   kind: multi
