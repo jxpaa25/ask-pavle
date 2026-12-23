@@ -71,6 +71,15 @@ def test_the_unnamed_studio_is_never_shown_as_a_token() -> None:
 
 
 @needs_content
+def test_the_studio_has_a_launch_date_and_no_period() -> None:
+    texts = {c.source: c.text for c in load_chunks(CONTENT_DIR, {})}
+    studio = texts["cv:experience/studio"]
+    assert studio.startswith("Founder, Web design studio (in launch) (TBA 2027).")
+    assert "early 2027" in studio
+    assert "(2024 to Present)" in texts["cv:experience/freelance"]
+
+
+@needs_content
 def test_chunk_ids_are_stable_and_unique() -> None:
     first = load_chunks(CONTENT_DIR, {})
     second = load_chunks(CONTENT_DIR, {})

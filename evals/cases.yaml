@@ -76,8 +76,13 @@
 - id: studio-status
   kind: fact
   question: Has Pavle's web design studio already launched?
-  must_include: ['in launch|launching|not (yet )?(fully )?launched|being launched']
+  must_include: ['in launch|launching|(not|n.t) (yet )?(fully )?launched|being launched|early 2027']
   must_not_include: ['^yes', 'launched in 2026', 'has (already )?launched']
+- id: studio-launch-date
+  kind: fact
+  question: When will Pavle's web design studio launch?
+  must_include: ['early (in )?2027|(beginning|start) of 2027']
+  must_not_include: ['launched in 2026', 'has (already )?launched']
 - id: remote-work
   kind: fact
   question: Is Pavle available for remote work?

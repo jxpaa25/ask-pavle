@@ -65,6 +65,11 @@ def _org(entry: Data, profile: Data) -> str:
     return (profile["agency"]["name"] or UNNAMED_STUDIO) if org == "@agency" else org
 
 
+def _dates(entry: Data) -> str:
+    """`2024 to Present`, or the start alone for a role that has no end yet (`TBA 2027`)."""
+    return f"{entry['start']} to {entry['end']}" if entry.get("end") else str(entry["start"])
+
+
 def _cv_chunks(content: Content) -> Iterable[Chunk]:
     p = content.profile
     links = p["links"]
@@ -85,7 +90,7 @@ def _cv_chunks(content: Content) -> Iterable[Chunk]:
     )
     for e in content.experience:
         org = _org(e, p)
-        lines = [f"{e['role']}, {org} ({e['start']} to {e['end']})."]
+        lines = [f"{e['role']}, {org} ({_dates(e)})."]
         if e.get("meta"):
             lines.append(f"{e['meta']}.")
         if e.get("stack"):
@@ -100,7 +105,7 @@ def _cv_chunks(content: Content) -> Iterable[Chunk]:
         # The verb is what a question such as "What does he study?" has in common with this passage.
         ongoing = str(e["end"]).startswith(("Expected", "Present"))
         verb = "Studies" if ongoing else "Studied"
-        lines = [f"{verb}: {e['degree']}, {e['school']} ({e['start']} to {e['end']})."]
+        lines = [f"{verb}: {e['degree']}, {e['school']} ({_dates(e)})."]
         if e.get("note"):
             lines.append(str(e["note"]))
         yield make_chunk(f"cv:education/{e['id']}", f"Education: {e['degree']}", "\n".join(lines), "/cv")
