@@ -1,13 +1,13 @@
 # ask-pavle
 
-A retrieval agent on my site, [pavlejosic.dev](https://pavlejosic.dev/#ask), that answers questions
+A retrieval agent on [my site](https://pavlejosic.vercel.app/#ask) that answers questions
 about my work and cites a source for every line of its answer. It answers only from my project
 write-ups, my CV data and public READMEs pinned to a commit. A check in code drops every answer line
 without a valid citation, and when no line is left, the answer is "I don't know that from Pavle's
 materials."
 
 The site has a chat window for the agent and a page with
-[the results of every eval run](https://pavlejosic.dev/projects/ask-pavle/evals).
+[the results of every eval run](https://pavlejosic.vercel.app/projects/ask-pavle/evals).
 
 This repository is a read-only mirror of the `agent/` folder of my site's repository, which is
 private. It is updated automatically on every change there, so issues and pull requests are not
