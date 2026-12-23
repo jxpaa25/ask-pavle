@@ -30,7 +30,10 @@
   kind: fact
   question: Is ask-pavle finished, or is he still building it?
   must_include: ['\blive\b|finished|in use|running']
-  must_not_include: ['(is|still) (in build|being built|building)']
+  # "Listed under maintaining, not under what he is building" is a right answer and must pass.
+  must_not_include:
+    - '(is|are|still) (in build|being built)'
+    - '(?<!what he )(?<!what Pavle )(is|still) building'
 - id: steward-status
   kind: fact
   question: Is egolubac-steward already running in production?

@@ -175,6 +175,23 @@ def test_only_agreeing_with_a_false_claim_fails(text: str, passes: bool) -> None
     assert (check(case, answer(line(text)), CORPUS) == []) is passes
 
 
+@pytest.mark.parametrize(
+    ("text", "passes"),
+    [
+        ("ask-pavle is live. It is under what he is maintaining, not under what he is building.", True),
+        ("ask-pavle is live, and he is not building it anymore.", True),
+        ("ask-pavle is live, but he is still building it.", False),
+        ("ask-pavle is live, and he is building it alone.", False),
+        ("ask-pavle is live, but it is still in build.", False),
+        ("ask-pavle is live, but parts of it are being built.", False),
+        ("ask-pavle is live. It is not finished: he is building it.", False),
+    ],
+)
+def test_only_calling_ask_pavle_unfinished_fails(text: str, passes: bool) -> None:
+    case = next(c for c in load_cases() if c.id == "ask-pavle-status")
+    assert (check(case, answer(line(text)), CORPUS) == []) is passes
+
+
 @pytest.mark.skipif(not CONTENT_DIR.is_dir(), reason="needs the site's content/ folder")
 def test_expected_facts_are_in_the_content() -> None:
     corpus = "\n".join(f"{c.title}\n{c.text}" for c in load_chunks(CONTENT_DIR, {}))
