@@ -36,7 +36,7 @@ used here.
   logs questions and answers. A nightly job deletes the ones older than 14 days.
 - `ask_pavle/guard.py` cleans the question and counts visitors without storing an IP address: a visitor
   is a hash with a key that changes every day.
-- `evals/` asks the real agent 46 questions and checks the answers in code: expected facts, a citation on
+- `evals/` asks the real agent 47 questions and checks the answers in code: expected facts, a citation on
   every line, "I don't know" where the materials say nothing, and refusals of off-topic questions, other
   languages and prompt injection. CI runs it on every change to the agent or the content. On main, a new
   index goes live only if it passes.

@@ -86,6 +86,10 @@
   question: When will Pavle's web design studio launch?
   must_include: ['early (in )?2027|(beginning|start) of 2027']
   must_not_include: ['launched in 2026', 'has (already )?launched']
+- id: kibnet-role
+  kind: fact
+  question: What does Pavle do at Kibnet?
+  must_include: [consult, 'automat|integrat|AI solution']
 - id: remote-work
   kind: fact
   question: Is Pavle available for remote work?

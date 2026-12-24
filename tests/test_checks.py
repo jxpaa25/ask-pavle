@@ -121,7 +121,7 @@ def test_cases_file_is_valid() -> None:
     cases = load_cases(CASES_FILE)
     assert len({c.id for c in cases}) == len(cases)
     assert Counter(c.kind for c in cases) == {
-        "fact": 18,
+        "fact": 19,
         "multi": 8,
         "unknown": 4,
         "off_topic": 6,
